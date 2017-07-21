@@ -58,7 +58,7 @@ ltm virtual vip_apache-ssl {
 
 In this example you cal already see that plain parameters have the format `__<variable>__` and the pool members have have the format `__pm__pool_name__`.
 
-Details of the different options of the t2i file are described in the [t2i syntax page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/t2i-syntax-details) in this wiki.
+Details of the different options of the t2i file are described in the [t2i syntax page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/t2i-syntax) in this wiki.
 
 Note that creating the t2i file can also be done manually by directly editing the file or copy and pasting the relevant sections of the bigip.conf
 

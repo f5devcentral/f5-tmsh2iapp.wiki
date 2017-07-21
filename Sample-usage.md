@@ -23,7 +23,8 @@
 
 The resulting t2i would look like
 
-```@label(__vs_address__): Address used for the HTTP and HTTPS virtual servers
+```
+@label(__vs_address__): Address used for the HTTP and HTTPS virtual servers
 @label(__pm__apache_servers_for_http__): Apache servers for HTTP
 @label(__pm__apache_servers_for_https__): Apache servers for HTTPS
 

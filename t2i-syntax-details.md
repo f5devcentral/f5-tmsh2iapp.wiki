@@ -1,0 +1,61 @@
+The t2i file is a regular tmsh configuration where we replace some values with variables. Most of the variables are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. We have kept the syntax as simple as possible.
+
+In addition the iApp parameters a t2i file also contains attributes which are not part of the final TMSH config but help creating the iApp, these attributes include:
+
+- labels for the variables
+- iApp description
+- force to use specific BIG-IP versions
+- allow importing of SSL certificates, private keys, external data-groups, etc... from a local file or remote URL
+- the type of variable to include a validator automatically
+- hint to display the variable's GUI text field wider
+
+# Single value parameters
+
+These are for example IP addresses, profile names, data-group names or anything that can be replaced with a single string without spaces. For these use variables with the format `__variable_name__` . In other words with the `__` token as prefix and suffix.
+
+Example:
+
+```
+ltm virtual vip_apache {
+    destination __vs_address__:80
+    description "HTTP virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_http
+}
+```
+
+Please note that an `IP:port` can also be specified as a single value parameter.
+
+Example:
+
+```
+ltm virtual vip_apache {
+    destination __vs_address_and_port__
+    description "HTTP virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_http
+}
+```
+
+# Pool members
+
+Starting with a pool like the following
+
+The pool's members {} section must be removed from the pool definition and replaced with a variable with the token `__pm__` as prefix of the variable name `__pm__<pool name>__` where `<pool name>` must match the name of the pool. For example, for a pool named `apache_servers_for_http` the resulting token replacing the members {} section would be named `__pm__apache_servers_for_http__`. The resulting pool is shown next.
+
+Example:
+
+```
+ltm pool apache_servers_for_http {
+    __pm__apache_servers_for_http__
+    monitor http 
+}
+
+ltm pool apache_servers_for_https {
+    __pm__apache_servers_for_https__
+    monitor http
+}
+```
+

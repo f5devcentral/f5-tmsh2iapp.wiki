@@ -1,4 +1,14 @@
-The t2i file is a regular tmsh configuration where we replace some values with variables. Most of the variables are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. We have kept the syntax as simple as possible.
+The t2i file is a regular tmsh configuration which is slightly modified to convert it in a template. The steps are:
+
+**1. Remove unwanted items**
+
+These are references to partitions, folders or app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
+
+**2. Replace the items that we want to be an iApp parameter using variables.**
+
+Most of the variables are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. We have kept the syntax as simple as possible.
+
+**3. Add attributes if necessary**
 
 In addition the iApp parameters a t2i file also contains attributes which are not part of the final TMSH config but help creating the iApp, these attributes include:
 
@@ -8,6 +18,8 @@ In addition the iApp parameters a t2i file also contains attributes which are no
 - allow importing of SSL certificates, private keys, external data-groups, etc... from a local file or remote URL
 - the type of variable to include a validator automatically
 - hint to display the variable's GUI text field wider
+
+**In the next sections we will cover the different types of variables and attributes.**
 
 # Single value parameters
 
@@ -39,7 +51,7 @@ ltm virtual vip_apache {
 }
 ```
 
-# Pool members
+# Multi-value parameter: pool members
 
 Starting with a pool like the following
 
@@ -81,4 +93,46 @@ ltm pool apache_servers_for_https {
     monitor http
 }
 ```
+
+# Multi-value parameter: data records of internal data-groups
+
+These are defined similarly to pool members, the syntax is `__dr__<variable name>__`  
+
+Example:
+
+```
+ltm data-group internal url_filtering {
+    __dr__url_filtering__
+    type string
+}
+```
+
+# Multi-value parameter: AFM Firewall address list
+
+These are defined similarly to pool members too, the syntax is `__fwal__<variable name>__`  
+
+Example:
+
+```
+security firewall address-list external_prefixes {
+    addresses {
+        __fwal__external_prefixes__
+    }
+```
+
+# Multi-value parameter: AFM Firewall port list
+
+These are defined similarly to pool members too, the syntax is `__fwpl__<variable name>__ `  
+
+Example:
+
+```
+security firewall port-list allowed_ports {
+    addresses {
+        __fwpl__allowed_ports__
+    }
+```
+
+
+
 

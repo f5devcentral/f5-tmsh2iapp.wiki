@@ -43,7 +43,30 @@ ltm virtual vip_apache {
 
 Starting with a pool like the following
 
-The pool's members {} section must be removed from the pool definition and replaced with a variable with the token `__pm__` as prefix of the variable name `__pm__<pool name>__` where `<pool name>` must match the name of the pool. For example, for a pool named `apache_servers_for_http` the resulting token replacing the members {} section would be named `__pm__apache_servers_for_http__`. The resulting pool is shown next.
+```
+ltm pool apache_servers_for_http {
+    members {
+        10.100.1.1:http {
+            address 10.100.1.1
+            session monitor-enabled
+            state up
+        }
+        10.100.1.2:http {
+            address 10.100.1.2
+            session monitor-enabled
+            state down
+        }
+        10.100.1.3:http {
+            address 10.100.1.3
+            session monitor-enabled
+            state down
+        }
+    }
+    monitor http 
+}
+```
+
+The pool's `members {}` section must be removed from the pool definition and replaced with a variable with the token `__pm__` as prefix of the variable name `__pm__<pool name>__` where `<pool name>` must match the name of the pool. For example, for a pool named `apache_servers_for_http` the resulting token replacing the `members {}` section would be named `__pm__apache_servers_for_http__`. 
 
 Example:
 

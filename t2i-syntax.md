@@ -21,7 +21,8 @@ In addition the iApp parameters a t2i file also contains attributes which are no
 
 **In the next sections we will cover the different types of variables and attributes.**
 
-# Single value parameters
+# Variables
+## Single value parameters
 
 These are for example IP addresses, profile names, data-group names or anything that can be replaced with a single string without spaces. For these use variables with the format `__variable_name__` . In other words with the `__` token as prefix and suffix.
 
@@ -51,7 +52,7 @@ ltm virtual vip_apache {
 }
 ```
 
-# Multi-value parameter: pool members
+## Multi-value parameter: pool members
 
 Starting with a pool like the following
 
@@ -94,7 +95,7 @@ ltm pool apache_servers_for_https {
 }
 ```
 
-# Multi-value parameter: data records of internal data-groups
+## Multi-value parameter: data records of internal data-groups
 
 These are defined similarly to pool members, the syntax is `__dr__<variable name>__`  
 
@@ -107,7 +108,7 @@ ltm data-group internal url_filtering {
 }
 ```
 
-# Multi-value parameter: AFM Firewall address list
+## Multi-value parameter: AFM Firewall address list
 
 These are defined similarly to pool members too, the syntax is `__fwal__<variable name>__`  
 
@@ -118,9 +119,10 @@ security firewall address-list external_prefixes {
     addresses {
         __fwal__external_prefixes__
     }
+}
 ```
 
-# Multi-value parameter: AFM Firewall port list
+## Multi-value parameter: AFM Firewall port list
 
 These are defined similarly to pool members too, the syntax is `__fwpl__<variable name>__ `  
 
@@ -131,8 +133,11 @@ security firewall port-list allowed_ports {
     addresses {
         __fwpl__allowed_ports__
     }
+}
 ```
 
+
+# Attributes
 
 
 

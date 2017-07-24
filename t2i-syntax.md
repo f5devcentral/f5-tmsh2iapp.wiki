@@ -95,9 +95,11 @@ ltm pool apache_servers_for_https {
 }
 ```
 
-When instantiating an iApp the pool members are specified as a list of space delimited <ip address:port> elements. Pool member parameters automatically creates an additional parameter named "Properties for the pool" which allows specifying common properties for all members.
+When instantiating an iApp the pool members are specified as a list of space delimited <ip address:port> elements. Pool member parameters automatically creates an additional parameter named "Properties for the pool" which allows specifying common properties for all members. These can be seen in the first two text lines of the next screenshot.
 
-It is also possible to specify different properties for each pool member, in this case if using properties common to all properties would override then.
+![Using pool members example](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/using_pool_members.png)
+
+In the last two text lines of the screenshot it can be seen that It is also possible to specify different properties for each pool member, in this case if using properties common to all properties would override then.
 
 To check the syntax of the properties use tmsh and type the following: `tmsh modify ltm pool <pool name> members modify { all { ?`
 

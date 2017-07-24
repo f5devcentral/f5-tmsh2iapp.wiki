@@ -184,14 +184,16 @@ Likewise for other multi-value parameters when using this type of parameter just
 
 # Attributes
 
-Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. In general attributes are optional but you might want to use them to add additional functionality that cannot be done with the t2i syntax shown above. 
+Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. Some attributes are completely optional (ie: labels) and some might be necessary depending on the desired iApp functionality.
 
-They are specified at the top of the .t2i file and have following general format: 
+Most attributes are specified at the top of the .t2i file and have following general format: 
 
 ```
 @attribute_type(<parameter name>): <attribute value of the parameter>
 @attribute_type(<attribute name>): <attribute value of the attribute>
 ```
+
+And there is a `@service_folder` attribute that is used to specify TMSH element's in iApp's folder (see below) that will be used thorough the TMSH config. 
 
 ## Attributes for enhancing the UI of the iApp
 
@@ -293,4 +295,54 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 ```
 @iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
 ```
+
+## Attributes for specifying iApp's folder with `@service_folder`
+
+Normally when an iApp creates configuration objects these are created in the iApp's own folder [*]. Depending on tmsh's syntax of the object when using references to these we need to specify iApp's folder. 
+
+In the following example (simplified for clarity) you can see how some objects referenced in the virtual forwarding-firewall need to refer to iApp's folder (custom_ipintelligence, access_link_emulation) and some not (fw_logging_profile) whilst all of them have been defined in the same iApp. For solving this problem the @service_folder token has been created . This token automatically expands to iApp's folder name.
+
+```
+security dos profile custom_dos_profile {
+[...]
+}
+
+security log profile fw_logging_profile {
+[...]
+}
+
+security ip-intelligence policy custom_ipintelligence {
+[...]
+}
+
+net bwc policy access_link_emulation {
+[...]
+}
+
+ltm virtual forwarding-firewall {
+    destination 0.0.0.0:any
+    ip-intelligence-policy @service_folder/custom_ipintelligence
+    mask any
+    profiles {
+        custom_dos_profile
+        fastL4 { }
+    }
+    bwc-policy @service_folder/access_link_emulation
+    security-log-profiles { fw_logging_profile }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans { __forwarding_vlans__ }
+    vlans-enabled
+}
+```
+
+This example can be downloaded in full from tmsh2iapp example [auto-threshold anti-DoS AFM configuration in a single iApp](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.dos.v1.0.0.t2i)
+
+[*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the system and common options in the OTHER OPTIONS  OF RUNNING TMSH2IAPP section.
+
+ 
+
+ 
+
 

@@ -1,0 +1,135 @@
+@label(__fw_enforced_staged_policy__): policy status, either fw-enforced-policy or fw-staged-policy
+@apl(__fw_enforced_staged_policy__): default "fw-enforced-policy" display "xxlarge" 
+@label(__forwarding_vlans__): VLANs where this Firewall service is listening
+@label(__fwal__smb_servers_prefixes__): Prefixes of SMB servers
+@label(__fwal__vpn_prefixes__): Prefixes of VPN networks
+@label(__fwal__external_prefixes__): Prefixes of external networks (typically 0.0.0.0/0)
+@label(__fwal__internal_prefixes__): Prefixes of internal networks
+
+ltm virtual forwarding-firewall {
+    destination 0.0.0.0:any
+    mask any
+    __fw_enforced_staged_policy__ demo_policy
+    profiles {
+        fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans { __forwarding_vlans__ }
+    vlans-enabled
+}
+
+security firewall address-list smb_servers_prefixes {
+    addresses {
+        __fwal__smb_servers_prefixes__
+    }
+}
+
+security firewall address-list vpn_prefixes {
+    addresses {
+        __fwal__vpn_prefixes__
+    }
+}
+
+security firewall address-list external_prefixes {
+    addresses {
+        __fwal__external_prefixes__
+    }
+}
+
+security firewall address-list internal_prefixes {
+    addresses {
+        __fwal__internal_prefixes__
+    }
+}
+
+security firewall policy demo_policy {
+    rules {
+        smb_from_internal_to_servers {
+            action accept
+            ip-protocol tcp
+            log yes
+            destination {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                ports {
+                    microsoft-ds { }
+                    netbios-ssn { }
+                }
+            }
+            source {
+                address-lists {
+                    internal_prefixes
+                }
+                vlans {
+                    network-config.app/int
+                }
+            }
+        }
+        smb_from_vpn_to_servers {
+            action accept
+            ip-protocol tcp
+            log yes
+            destination {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                ports {
+                    microsoft-ds { }
+                    netbios-ssn { }
+                }
+            }
+            source {
+                address-lists {
+                    vpn_prefixes
+                }
+                vlans {
+                    network-config.app/vpn
+                }
+            }
+        }
+        smb_from_external_to_servers {
+            action accept
+            ip-protocol tcp
+            log yes
+            destination {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                ports {
+                    microsoft-ds { }
+                    netbios-ssn { }
+                }
+            }
+            source {
+                address-lists {
+                    external_prefixes
+                }
+                vlans {
+                    network-config.app/ext 
+                }
+            }
+        }
+        smb_from_servers_to_external {
+            action accept
+            log yes
+            destination {
+                address-lists {
+                    external_prefixes
+                }
+            }
+            source {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                vlans {
+                    network-config.app/srv 
+                }
+            }
+        }
+    }
+}
+
+

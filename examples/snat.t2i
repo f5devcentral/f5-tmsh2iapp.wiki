@@ -1,0 +1,13 @@
+ltm snatpool my_snatpool {
+    members {
+         __snatpool_members__
+    }
+}
+
+ltm snat my_snat {
+    origins { 
+           __snat_origins__
+    }
+
+    snatpool my_snatpool
+}

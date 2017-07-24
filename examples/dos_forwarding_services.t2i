@@ -1,0 +1,114 @@
+ltm eviction-policy custom-eviction-policy {
+    slow-flow {
+        enabled true
+        grace-period 15
+        maximum 30
+        threshold-bps 100
+        throttling enabled
+    }
+    strategies {
+        bias-bytes {
+            enabled false
+        }
+        bias-fast {
+            enabled false
+        }
+        bias-idle {
+            enabled true
+        }
+        bias-oldest {
+            enabled false
+        }
+        bias-slow {
+            delay 15
+            enabled true
+        }
+        low-priority-geographies {
+            enabled false
+        }
+        low-priority-port {
+            enabled true
+            ports {
+                icmp {
+                    port-number 1
+                    protocol any
+                }
+                igmp {
+                    port-number 2
+                    protocol any
+                }
+            }
+        }
+        low-priority-route-domain {
+            enabled false
+        }
+        low-priority-virtual-server {
+            enabled false
+        }
+    }
+}
+
+ltm profile fastl4 custom-fastL4 {
+    defaults-from fastL4
+    idle-timeout 60
+    loose-close enabled
+    loose-initialization enabled
+    reset-on-timeout disabled
+    software-syn-cookie enabled
+}
+
+ltm profile udp custom-udp {
+    defaults-from udp
+    proxy-mss disabled
+}
+
+ltm profile dns custom-dns {
+    defaults-from dns
+    dns-security custom-dns-sec-profile
+    enable-dns-firewall yes
+    dns64 disabled
+    enable-cache no
+    enable-dns-express no
+    enable-dnssec no
+    enable-gtm no
+    unhandled-query-action allow
+    use-local-bind no
+}
+
+security dns profile custom-dns-sec-profile { }
+
+ltm virtual forward-udp-dns {
+    destination 0.0.0.0:53
+    flow-eviction-policy custom-eviction-policy
+    ip-protocol udp
+    mask 0.0.0.0
+    profiles {
+        custom-dns { }
+        custom-udp { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __listener_vlans__
+    }
+    vlans-enabled
+}
+
+ltm virtual forward-ip {
+    destination 0.0.0.0:0
+    flow-eviction-policy custom-eviction-policy
+    ip-forward
+    mask any
+    profiles {
+        custom-fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __listener_vlans__
+    }
+    vlans-enabled
+}
+

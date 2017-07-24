@@ -1,0 +1,980 @@
+security dos device-config dos-device-config {
+    log-publisher dos_logging.app/dos_log_publisher
+}
+
+security dos device-config dos-device-config {
+    auto-threshold-sensitivity __auto_threshold_sensitivity__
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        arp-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-ext-hdr-order {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-ip-opt {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-a-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-aaaa-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-any-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-axfr-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-cname-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-ixfr-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-mx-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-ns-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-other-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-oversize {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-ptr-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-response-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-soa-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-srv-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-txt-query {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ether-brdcst-pkt {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ether-multicst-pkt {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ext-hdr-too-large {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        hop-cnt-leq-one {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        host-unreachable {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        icmp-frag {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        icmp-frame-too-large {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        icmpv4-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        icmpv6-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        igmp-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        igmp-frag-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-frag-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-opt-frames {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-atomic-frag {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-ext-hdr-frames {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-frag-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        l4-ext-hdrs-go-end {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        no-l4 {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        opt-present-with-illegal-len {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        routing-header-type-0 {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-ack-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-bye-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-cancel-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-invite-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-message-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-notify-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-options-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-other-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-prack-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-publish-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-register-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-subscribe-method {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-bad-urg {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-opt-overruns-tcp-hdr {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-rst-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-syn-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-syn-oversize {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-synack-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-window-size {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tidcmp {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        too-many-ext-hdrs {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ttl-leq-one {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        udp-flood {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        unk-ipopt-type {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        unk-tcp-opt-type {
+            auto-threshold enabled
+            ceiling __auto_vector_ceiling__
+            floor __auto_vector_floor__
+        }
+    }
+}
+
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-icmp-chksum {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-icmp-frame {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-igmp-frame {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-ipv6-hop-cnt {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-ipv6-ver {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-sctp-chksum {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-tcp-chksum {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-tcp-flags-all-clr {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-tcp-flags-all-set {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-ttl-val {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-udp-chksum {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-udp-hdr {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        bad-ver {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-malformed {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dns-qdcount-limit {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        dup-ext-hdr {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ether-mac-sa-eq-da {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        fin-only-set {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        flood {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        hdr-len-gt-l2-len {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        hdr-len-too-short {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-bad-src {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-err-chksum {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-len-gt-l2-len {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-other-frag {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-overlap-frag {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-short-frag {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ip-unk-prot {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv4-mapped-ipv6 {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-bad-src {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-len-gt-l2-len {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-other-frag {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-overlap-frag {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        ipv6-short-frag {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        l2-len-ggt-ip-len {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        land-attack {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        payload-len-ls-l2-len {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-malformed {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sip-uri-limit {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        sweep {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        syn-and-fin-set {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-ack-flood {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-hdr-len-gt-l2-len {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-hdr-len-too-short {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}
+security dos device-config dos-device-config {
+    dos-device-vector {
+        tcp-psh-flood {
+            default-internal-rate-limit __manual_rate_limit__
+            detection-threshold-percent __manual_detection_threshold_percent__
+            detection-threshold-pps __manual_detection_threshold_pps__
+        }
+    }
+}

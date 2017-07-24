@@ -1,0 +1,422 @@
+@label(__forwarding_vlans__): VLANs in which the forwarding virtual is listening separated by space 
+@apl(__forwarding_vlans__): required display "xxlarge"
+@label(__allow_advertisement__): Allow advertisement of bad actors for blackhole routing
+@label(__auto_blacklisting__): Enables automatic blacklisting of offending IPs
+@label(__bad_actor__): Enables bad actor detection and mitigation
+@label(__blacklist_detection_seconds__): Duration in seconds for which the IP has been offending
+@label(__blacklist_duration__): Duration in seconds for which this IP should be blocked
+@label(__per_source_ip_detection_pps__): Per source IP detection in pps
+@label(__per_source_ip_limit_pps__): Per source IP limit in pps
+@label(__rate_increase__): Rate increase (percent increase) for DoS attack detection for any of the Network DoS Attack Types
+@label(__rate_limit__): Rate limit for the any of the Network DoS Attack Types
+@label(__rate_threshold__): Rate threshold for DoS attack detection for any of the specified Network DoS Attack Types
+@label(__ipintelligence_dflt_action__): Default IP intelligence action (accept/default)
+@label(__pm__fw_syslog_servers__): Pool members for syslog servers used by FW subsystem
+@label(__access_link_bw__): Access link bandwidth in kbps (min 1000)
+
+net bwc policy access_link_emulation {
+    max-rate __access_link_bw__kbps
+}
+
+ltm pool fw_syslog_servers {
+    __pm__fw_syslog_servers__
+    monitor gateway_icmp
+}
+
+sys log-config destination remote-high-speed-log fw_hsl_logging {
+    distribution replicated
+    pool-name fw_syslog_servers
+    protocol udp
+}
+
+sys log-config publisher fw_log_publisher {
+    destinations {
+        fw_hsl_logging { }
+    }
+}
+
+security log profile fw_logging_profile {
+    dos-network-publisher @service_folder/fw_log_publisher 
+    protocol-dns-dos-publisher @service_folder/fw_log_publisher 
+    protocol-sip-dos-publisher @service_folder/fw_log_publisher 
+    network {
+        fw_logging_profile {
+            publisher @service_folder/fw_log_publisher
+            filter {
+                log-acl-match-accept disabled
+                log-acl-match-drop disabled 
+                log-acl-match-reject disabled 
+                log-geo-always enabled
+                log-ip-errors enabled
+                log-tcp-errors enabled
+                log-tcp-events disabled 
+                log-translation-fields enabled
+            }
+            format {
+                type user-defined
+                user-defined "${src_ip}:${src_port}-${dest_ip}:${dest_port}-${protocol}-${action}-${acl_policy_name}/${acl_policy_type}/${acl_rule_name}:${drop_reason}"
+            }
+        }
+    }
+}
+
+ltm virtual forwarding-firewall {
+    destination 0.0.0.0:any
+    ip-intelligence-policy @service_folder/custom_ipintelligence
+    mask any
+    profiles {
+        custom_dos_profile 
+        fastL4 { }
+    }
+    bwc-policy @service_folder/access_link_emulation 
+    security-log-profiles { fw_logging_profile }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans { __forwarding_vlans__ }
+    vlans-enabled
+}
+
+security ip-intelligence policy custom_ipintelligence {
+    blacklist-categories {
+        denial_of_service {
+            match-direction-override match-source
+        }
+    }
+    default-action __ipintelligence_dflt_action__ 
+    default-log-blacklist-hit-only yes
+}
+
+security dos profile custom_dos_profile {
+    dos-network {
+        dos_profile {
+            network-attack-vector {
+                ext-hdr-too-large {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                hop-cnt-low {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                host-unreachable {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                icmp-frag {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                icmpv4-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                icmpv6-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                ip-frag-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                ip-low-ttl {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                ip-opt-frames {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                ipv6-ext-hdr-frames {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                ipv6-frag-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                opt-present-with-illegal-len {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-bad-urg {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-opt-overruns-tcp-hdr {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-psh-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-syn-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-syn-oversize {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-synack-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tcp-window-size {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                tidcmp {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                too-many-ext-hdrs {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                udp-flood {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+                unk-tcp-opt-type {
+                    allow-advertisement __allow_advertisement__
+                    auto-blacklisting __auto_blacklisting__
+                    bad-actor __bad_actor__
+                    blacklist-category denial_of_service
+                    blacklist-detection-seconds __blacklist_detection_seconds__
+                    blacklist-duration __blacklist_duration__
+                    packet-types none
+                    per-source-ip-detection-pps __per_source_ip_detection_pps__
+                    per-source-ip-limit-pps __per_source_ip_limit_pps__
+                    rate-increase __rate_increase__
+                    rate-limit __rate_limit__
+                    rate-threshold __rate_threshold__
+                }
+            }
+        }
+    }
+    whitelist none
+}
+
+

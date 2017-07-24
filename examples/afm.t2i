@@ -1,0 +1,10 @@
+security dos device-config dos-device-config {
+    dos-device-vector {
+        arp-flood {
+            auto-threshold enabled
+            ceiling __ceiling__ 
+            floor __floor__ 
+        }
+    }
+}
+

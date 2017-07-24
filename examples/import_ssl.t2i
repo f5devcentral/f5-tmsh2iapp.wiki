@@ -1,0 +1,19 @@
+@import(ssl-cert): __mycert__
+@import(ssl-key): __mykey__
+@label(__mycert__): Certificate of this sample SSL profile
+@label(__mykey__): Private key of this sample SSL profile
+
+ltm profile client-ssl my-client-ssl {
+    cert @service_folder/__mycert__ 
+    chain none
+    cipher-group none
+    ciphers !SSLv2:ALL:!DH:!ADH:!EDH:@SPEED
+    defaults-from clientssl
+    inherit-certkeychain true
+    key @service_folder/__mykey__ 
+    passphrase none
+    renegotiation enabled
+    secure-renegotiation request
+}
+
+

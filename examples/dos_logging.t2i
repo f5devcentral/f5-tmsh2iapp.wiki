@@ -1,0 +1,23 @@
+ltm pool dos_syslog_servers {
+    __pm__dos_syslog_servers__
+    monitor gateway_icmp
+}
+
+sys log-config destination remote-high-speed-log dos_hsl_logging {
+    distribution replicated
+    pool-name dos_syslog_servers
+    protocol udp
+}
+
+sys log-config publisher dos_log_publisher {
+    destinations {
+        dos_hsl_logging { }
+    }
+}
+
+security log profile dos_logging_profile {
+    dos-network-publisher dos_log_publisher
+    protocol-dns-dos-publisher dos_log_publisher 
+    protocol-sip-dos-publisher dos_log_publisher 
+}
+

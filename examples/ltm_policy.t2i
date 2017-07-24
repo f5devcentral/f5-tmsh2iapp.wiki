@@ -1,0 +1,70 @@
+@label(__pm__pool1__): Pool members for pool1
+@label(__pm__pool2__): Pool members for pool2
+@label(__virtual_address__): IP address of the VIP
+@label(__virtual_port__): Port of the VIP
+
+ltm pool pool1 {
+    __pm__pool1__
+    monitor http 
+}
+
+ltm pool pool2 {
+    __pm__pool2__
+    monitor http
+}
+
+
+ltm policy test-policy {
+    controls { forwarding }
+    requires { http }
+    rules {
+        default {
+            actions {
+                0 {
+                    forward
+                    select
+                    pool pool2
+                }
+            }
+            ordinal 1
+        }
+        pool1 {
+            actions {
+                0 {
+                    forward
+                    select
+                    pool pool1
+                }
+            }
+            conditions {
+                0 {
+                    http-header
+                    name pool
+                    contains
+                    values { pool1 }
+                }
+            }
+        }
+    }
+    strategy first-match
+}
+
+ltm virtual test-virtual {
+    destination __virtual_address__:__virtual_port__
+    ip-protocol tcp
+    mask 255.255.255.255
+    policies {
+	test-policy { }
+    }
+    profiles {
+        http { }
+        tcp { }
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+}
+

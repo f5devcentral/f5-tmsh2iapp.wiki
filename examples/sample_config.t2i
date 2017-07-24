@@ -1,0 +1,34 @@
+@label(__vs_address__): Address used for the HTTP and HTTPS virtual servers
+@label(__pm__apache_servers_for_http__): Apache servers for HTTP
+@label(__pm__apache_servers_for_https__): Apache servers for HTTPS
+
+ltm pool apache_servers_for_http {
+    __pm__apache_servers_for_http__
+    monitor http 
+}
+
+ltm pool apache_servers_for_https {
+    __pm__apache_servers_for_https__
+    monitor http
+}
+
+ltm virtual vip_apache {
+    destination __vs_address__:80
+    description "HTTP virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_http
+    translate-address enabled
+    translate-port enabled
+}
+
+ltm virtual vip_apache-ssl {
+    destination __vs_address__:443
+    description "HTTPS virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_https
+    translate-address enabled
+    translate-port enabled
+}
+

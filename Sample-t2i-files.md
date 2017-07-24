@@ -1,14 +1,122 @@
 These .t2i files show specific t2i syntax functionalities creating functional iApps. You can also use these to check how easy it is to create an iApp with tmsh2iapp.
 
-* A pair of HTTP and HTTPS virtual servers
-* A SNAT supports variable number of origins and SNATpool members without requiring any special handling
-* An internal data-group with records dynamically set at instantiation time
-* Importing an external data-group
-* auto-threshold DoS AFM configuration
-* Basic AFM device configuration
-* A more advanced AFM configuration with variable address lists
-* An Anti-DoS AFM configuration
-* A DPI config with variable list of URL categories
-* Importing SSL keys/cert and using them in an SSL profile
+# A pair of HTTP and HTTPS virtual servers
 
+This example makes use of:
+* label attributes to make compressible the settings being filled
+* property attributes to add validation code to the settings being filled (see the second screenshot below)
+* An static internal data-groups. the records can be modified with the UI after creation.
+* iRules
 
+Download [web_frontends.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/web_frontends.t2i)
+
+To use this example just type `tmsh2iapp.pl service web_frontends.t2i`
+
+# A SNAT supports variable number of origins and SNATpool members
+
+Download [snat.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/snat.t2i)
+
+To use this example just type `tmsh2iapp.pl service snat.t2i`
+
+# An internal data-group with records dynamically set at instantiation time
+
+The goal of this example is to show the syntax of a dynamic internal data-group without any further configuration elements. A typical example should also include virtual servers, pools, etc...
+
+Download [dynamic_internal_data_group.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dynamic_internal_data_group.t2i)
+
+To use this example just type `tmsh2iapp.pl service snat.t2i`
+
+Please note that because of [Known limitation](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations)ID 373568 (not tmsh2iapp specific) the data-group firstly needs to be instantiated with no records and then reconfigured with the desired records.
+
+# Importing an external data-group
+
+Imports an external file (specified as parameter) with data-records of type string using "-" as separator (these can be changed to suit your needs).
+
+Download [import_external_dg.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/import_external_dg.t2i)
+
+To use this example just type `tmsh2iapp.pl service import_external_dg.t2i`
+
+# Basic system wide anti-DoS vector AFM configuration
+
+This example's purpose is to show creating an iApp that changes system settings
+
+Download [afm.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/afm.t2i)
+
+To use this example just type `tmsh2iapp.pl system afm.t2i`
+
+# An AFM firewall configuration
+
+This makes use of the multi-value parameter for variable firewall address lists
+
+Note that the file name also contains the version in it. This is used automatically by tmsh2iapp for iApp versioning.
+
+Download [demo.firewall.v1.1.1.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.firewall.v1.1.1.t2i)
+
+To use this example just type `tmsh2iapp.pl service demo.firewall.v1.1.1.t2i`
+
+# A DPI config with variable list of URL categories
+
+This PEM module example makes use of the URL categories lists and the @service_folder token.
+
+Download [demo.dpi.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.dpi.t2i)
+
+To use this example just type `tmsh2iapp.pl service demo.dpi.t2i`
+
+# Importing SSL keys/cert and using them in an SSL profile
+
+This example just creates an SSL profile to make use of the  imported SSL elements. It doesn't create a service but the created profile can be referenced by other configuration elements.
+
+It is also possible to extend the example and include a virtual server in the t2i file.
+
+Download [import_ssl.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/import_ssl.t2i)
+
+To use this example just type `tmsh2iapp.pl service import_ssl.t2i`
+
+# auto-threshold anti-DoS AFM configuration in a single iApp
+
+Download [demo.dos.v1.0.0.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.dos.v1.0.0.t2i)
+
+To use this example just type `tmsh2iapp.pl service demo.dos.v1.0.0.t2i`
+
+Note that the file name also contains the version in it. This is used automatically by tmsh2iapp for iApp versioning.
+
+For usage details use the next example as guidance.
+
+# auto-threshold anti-DoS AFM configuration in several iApps combined
+
+This example is very similar to the previous one but it shows how to combine iApps to create a single service.
+
+This example creates forwarding servers and a anti-DoS configuration where thresholds are automatically tuned by AFM based on historic data. AFM anti-DoS auto-thresholds have been introduced in AFM 12.1 and can only be configured at device level (not at DoS profile level) for the time being.
+
+At time of this writing AFM supports auto-thresholds in 63 DoS vectors. In order to try having a device-wide consistent configuration for the DoS the vectors that don't support auto-threshold self tuning the iApp allows configuring them with the same values for their main settings:
+
+```
+	default-internal-rate-limit
+	detection-threshold-percent
+	detection-threshold-pps
+```
+
+In other words this example configures all DoS vectors at device level with a single screen. 
+ 
+This example is composed of actually 3 iApps created with the following templates:
+
+```
+    dos_logging.tmpl - creates all logging configuration including log publishers and the pool used for HSL logging
+    dos_auto_threshold.tmpl - creates the DoS configuration
+    dos_forwarding_services.tmpl - creates the forwarding virtual servers
+```
+iApps creation:
+
+```
+./tmsh2iapp.pl service dos_logging.t2i
+./tmsh2iapp.pl service dos_forwarding_services.t2i
+./tmsh2iapp.pl system dos_auto_threshold.t2i
+```
+ 
+Note that Configuration objects that cannot have "service-name" tags attached to them are created using the system option of the script.
+
+Note that this example shows how service and system iApps can be combined. The order for loading the iApp templates should be the same shown above: the dos_logging profile loaded first because it is used by the dos_auto_threshold iApp.
+ 
+Download [dos_auto_threshold.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dos_auto_threshold.t2i) [dos_logging.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dos_logging.t2i) [dos_forwarding_services.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dos_forwarding_services.t2i)
+
+Next are shown some screenshots. As it can be seen the inputs required for the iApps are minimal. These could be adapted if required.

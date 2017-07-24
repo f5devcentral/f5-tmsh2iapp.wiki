@@ -4,27 +4,27 @@ The t2i file is a regular tmsh configuration which is slightly modified to conve
 
 These are references to partitions, folders or app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
 
-**2. Replace the items that we want to be an iApp parameter using variables.**
+**2. Replace the items that it is desired to be an iApp parameter with __<param name>__**
 
-Most of the variables are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. We have kept the syntax as simple as possible.
+Most of the parameters are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. The syntax has been kept as simple as possible.
 
 **3. Add attributes if necessary**
 
 In addition the iApp parameters a t2i file also contains attributes which are not part of the final TMSH config but help creating the iApp, these attributes include:
 
-- labels for the variables
+- labels for the parameters
 - iApp description
 - force to use specific BIG-IP versions
 - allow importing of SSL certificates, private keys, external data-groups, etc... from a local file or remote URL
-- the type of variable to include a validator automatically
-- hint to display the variable's GUI text field wider
+- the type of parameter to include a validator automatically
+- hint to display the parameter in the GUI wider or narrower
 
-**In the next sections we will cover the different types of variables and attributes.**
+**In the next sections it will be covered the different types of parameters and attributes.**
 
-# Variables
+# Parameters
 ## Single value parameters
 
-These are for example IP addresses, profile names, data-group names or anything that can be replaced with a single string without spaces. For these use variables with the format `__variable_name__` . In other words with the `__` token as prefix and suffix.
+These are for example IP addresses, profile names, data-group names or anything that can be replaced with a single string without spaces. For these use parameters with the format `__<parameter_name>__` . In other words with the `__` token as prefix and suffix.
 
 Example:
 
@@ -79,7 +79,7 @@ ltm pool apache_servers_for_http {
 }
 ```
 
-The pool's `members {}` section must be removed from the pool definition and replaced with a variable with the token `__pm__` as prefix of the variable name `__pm__<pool name>__` where `<pool name>` must match the name of the pool. For example, for a pool named `apache_servers_for_http` the resulting token replacing the `members {}` section would be named `__pm__apache_servers_for_http__`. 
+The pool's `members {}` section must be removed from the pool definition and replaced with the token `__pm__<pool name>__` where `__pm__` is a prefix and `<pool name>` must match the name of the pool. 
 
 Example:
 
@@ -97,7 +97,7 @@ ltm pool apache_servers_for_https {
 
 ## Multi-value parameter: data records of internal data-groups
 
-These are defined similarly to pool members, the syntax is `__dr__<variable name>__`  
+These are defined similarly to pool members, the syntax is `__dr__<parameter name>__`  
 
 Example:
 
@@ -110,7 +110,7 @@ ltm data-group internal url_filtering {
 
 ## Multi-value parameter: AFM Firewall address list
 
-These are defined similarly to pool members too, the syntax is `__fwal__<variable name>__`  
+These are defined similarly to pool members too, the syntax is `__fwal__<parameter name>__`  
 
 Example:
 
@@ -124,7 +124,7 @@ security firewall address-list external_prefixes {
 
 ## Multi-value parameter: AFM Firewall port list
 
-These are defined similarly to pool members too, the syntax is `__fwpl__<variable name>__ `  
+These are defined similarly to pool members too, the syntax is `__fwpl__<parameter name>__ `  
 
 Example:
 

@@ -56,7 +56,7 @@ ltm virtual vip_apache-ssl {
 }
 ```
 
-In this example you cal already see that plain parameters have the format `__<variable>__` and the pool members have have the format `__pm__pool_name__`.
+In this example you cal already see that plain parameters have the format `__<param name>__` and the pool members have have the format `__pm__<pool_name>__`.
 
 Details of the different options of the t2i file are described in the [t2i syntax page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/t2i-syntax) in this wiki.
 

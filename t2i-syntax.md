@@ -101,7 +101,7 @@ When instantiating an iApp the pool members are specified as a list of space del
 
 In the last two text lines of the screenshot it can be seen that It is also possible to specify different properties for each pool member, in this case if using properties common to all properties would override then.
 
-To check the syntax of the properties use tmsh and type the following: `tmsh modify ltm pool <pool name> members modify { all { ?`
+To check the syntax of the properties use tmsh and type the following from within tmsh: `(tmos)# modify ltm pool <pool name> members modify { all { ?`
 
 ## Multi-value parameter: data records of internal data-groups
 
@@ -185,16 +185,103 @@ In general attributes are optional but you might want to use them to add additio
 They are specified at the top of the .t2i file and have following general format: 
 
 ```
-@attribute_type(<parameter>): <value>
+@attribute_type(<parameter name>): <attribute value of the parameter>
+@attribute_type(<attribute name>): <attribute value of the attribute>
 ```
 
 ## Attributes for enhancing the UI of the iApp
 
-### label
+### `@label(<parameter name>): <label text>`
+
+By default the UI displays the name of the variable as found in the template. Using this attribute the UI shows instead `<label text>` as description. This can be used with all types of parameters.
+
+Example:
+ 
+```
+@label(__pm__apache_servers_for_http__): Apache servers for HTTP
+```
+
+This label is also used when generating Ansible playbooks, Heat tempaltes or JSON import files for iWorkflow.
+
+### `@apl(<variable name>): <string properties as defined in APL>`
+
+This allows specify hints for displaying the parameters in the BIG-IP GUI as defined in [https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html](https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html)
+ 
+Example: `@apl(__vs_address__): default "1.1.1.1" display "small" validator "IpAddress"`
+
+Example: `@apl(__vs_address__): required display "small" validator "IpAddress"`
+
+This can be used with all types of parameters.
 
 ## Attributes for importing tmsh elements from an URL
 
-## Attributes for the iApp itself
+The types of objects that can be imported depend on the BIG-IP version, in this release up to v13 object types are supported:
 
+```
+#  apache-ssl-cert          SSL certificates management
+#  browser-capabilities-db  browser capabilities DB file management
+#  dashboard-viewset
+#  data-group               External Data Group files management
+#  device-capabilities-db   Device capabilities DB file management
+#  external-monitor         External Monitor files management
+#  ifile                    iFile files management
+#  lwtunneltbl              LW4o6 table files management
+#  ssl-cert                 SSL certificates management
+#  ssl-crl                  SSL CRL files management
+#  ssl-csr                  SSL Certificate Signing Request
+#  ssl-key                  SSL certificate keys management
+```
 
+All these have the following syntax:
+
+@import(ssl-cert): __<param 1>__ __<param 2>__
+ 
+Where __<param X>__ are parameters in the .t2i file. The @import tag will create an additional variables named __<name>_import__  automatically where it is specified the URL from where to import the object.
+ 
+This URL can be a local file (ie: file:///tmp/mycert.crt), a remote web server (ie: http://mywebserver.local.net/mycert.crt)  etc... any curl URL basically.
+
+### Parameter-type specific `@properties(<variable name>): <parameter-type dependent value>`
+
+At the moment this is only required when using external data-groups. When importing external data-groups a @property(__<variable>__) attribute must be set, this is used to:
+
+* specify the type of the records in the data-group (ie: string|integer|ip). This is mandatory.
+* the separator used for the records. This is optional.
+
+Example:
+
+```
+@properties(__data__): type string separator -
+@label(__data__): Name of the external file in the F5 file store
+@import(data-group): __data__
+
+ltm data-group external str_testclass_ext {
+    external-file-name __data__
+    type string
+}
+```
+
+## Attributes for the iApp itself `@iapp(<attribute>)`
+
+# description                            User defined description.
+# ignore-verification                    Set to true to temporarily stop the verification of signature or checksum. Signature or checksum is still retained.
+# requires-bigip-version-max             Specifies the maximum version of BIG-IP required by this template.
+# requires-bigip-version-min             Specifies the minimum version of BIG-IP required by this template.
+# requires-modules                       Adds, deletes, or replaces the list of modules that are required to be provisioned or enabled for this template to work.
+
+Examples:
+
+```
+@iapp(description): "Creates a SIP load balancer"
+@iapp(ignore-verification): true
+@iapp(requires-bigip-version-min): 12.1.1
+@iapp(requires-modules): { ltm asm }
+```
+ 
+Note that the syntax of the iApp attributes is the same of TMSH. There is currently no support for signing or creating a checksum iApps.
+
+The iapp attribute unsupported-bigip-versions is an extension that is only applied to iWorkflow. The format is defined by iWorkflow:
+
+```
+@iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
+```
 

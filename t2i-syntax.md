@@ -180,5 +180,21 @@ Likewise for other multi-value parameters when using this type of parameter just
 
 # Attributes
 
+In general attributes are optional but you might want to use them to add additional functionality that cannot be done with a tmsh config.
+
+They are specified at the top of the .t2i file and have following general format: 
+
+```
+@attribute_type(<parameter>): <value>
+```
+
+## Attributes for enhancing the UI of the iApp
+
+### label
+
+## Attributes for importing tmsh elements from an URL
+
+## Attributes for the iApp itself
+
 
 

@@ -215,21 +215,22 @@ This can be used with all types of parameters.
 
 ## Attributes for importing tmsh elements from an URL
 
-The types of objects that can be imported depend on the BIG-IP version, in this release up to v13 object types are supported:
+These creates `sys file` elements in the BIG-IP config importing them from an URL. The types of objects that can be imported depend on the BIG-IP version, in this release up to v13 object types are supported:
 
 ```
-#  apache-ssl-cert          SSL certificates management
-#  browser-capabilities-db  browser capabilities DB file management
-#  dashboard-viewset
-#  data-group               External Data Group files management
-#  device-capabilities-db   Device capabilities DB file management
-#  external-monitor         External Monitor files management
-#  ifile                    iFile files management
-#  lwtunneltbl              LW4o6 table files management
-#  ssl-cert                 SSL certificates management
-#  ssl-crl                  SSL CRL files management
-#  ssl-csr                  SSL Certificate Signing Request
-#  ssl-key                  SSL certificate keys management
+(tmos)# create sys file ?
+apache-ssl-cert          SSL certificates management
+browser-capabilities-db  browser capabilities DB file management
+dashboard-viewset
+data-group               External Data Group files management
+device-capabilities-db   Device capabilities DB file management
+external-monitor         External Monitor files management
+ifile                    iFile files management
+lwtunneltbl              LW4o6 table files management
+ssl-cert                 SSL certificates management
+ssl-crl                  SSL CRL files management
+ssl-csr                  SSL Certificate Signing Request
+ssl-key                  SSL certificate keys management
 ```
 
 All these have the following syntax:
@@ -262,12 +263,15 @@ ltm data-group external str_testclass_ext {
 
 ## Attributes for the iApp itself `@iapp(<attribute>)`
 
+These attributes are application services properties that can be seen with the following tmsh command:
+
 ```
-# description                            User defined description.
-# ignore-verification                    Set to true to temporarily stop the verification of signature or checksum. Signature or checksum is still retained.
-# requires-bigip-version-max             Specifies the maximum version of BIG-IP required by this template.
-# requires-bigip-version-min             Specifies the minimum version of BIG-IP required by this template.
-# requires-modules                       Adds, deletes, or replaces the list of modules that are required to be provisioned or enabled for this template to work.
+(tmos)# modify sys application template <app service> ?
+description                            User defined description.
+ignore-verification                    Set to true to temporarily stop the verification of signature or checksum. Signature or checksum is still retained.
+requires-bigip-version-max             Specifies the maximum version of BIG-IP required by this template.
+requires-bigip-version-min             Specifies the minimum version of BIG-IP required by this template.
+requires-modules                       Adds, deletes, or replaces the list of modules that are required to be provisioned or enabled for this template to work.
 ```
 Examples:
 

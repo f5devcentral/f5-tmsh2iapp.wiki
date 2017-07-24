@@ -4,7 +4,7 @@ These .t2i files show specific t2i syntax functionalities creating functional iA
 * A SNAT supports variable number of origins and SNATpool members without requiring any special handling
 * An internal data-group with records dynamically set at instantiation time
 * Importing an external data-group
-* auto-threshold DoS afm configuration
+* auto-threshold DoS AFM configuration
 * Basic AFM device configuration
 * A more advanced AFM configuration with variable address lists
 * An Anti-DoS AFM configuration

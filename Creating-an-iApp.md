@@ -1,6 +1,7 @@
-# Overview of how to create an iApp with tmsh2iapp
 
-## Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
+This shows an overview on how to create an iApp with tmsh2iapp for additional details links are provided. 
+
+# Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
 1. Copy the tmsh2iapp.pl utility to the BIG-IP (ie: in your $HOME directory in the BIG-IP) and chmod +x tmsh2iapp.pl
 2. Create an initial snapshot of the configuration
 
@@ -15,7 +16,7 @@
 
 `tmsh2iapp t2i-create <name of snapshot 1> <name of snapshot 2>`
 
-## Modify the baseline t2i file
+# Modify the baseline t2i file
 
 1. The baseline t2i file is created in the /var/tmp directory, copy this file to /tmp and edit it.
 2. Replace the items that you want to have as parameters of the iApp, ie: IP addresses, ports lists of pool members, data-group records, firewall address or port lists, etc...
@@ -64,7 +65,7 @@ Note that creating the t2i file can also be done manually by directly editing th
 
 At this point we have done all the hard work. All the remaining steps are automatic.
 
-## Generate the iApp template
+# Generate the iApp template
 
 This is as simple as running the following command
 
@@ -72,7 +73,7 @@ This is as simple as running the following command
 
 The resulting iApp template will be 
 
-## Trying the generated iApp in your BIG-IP
+# Trying the generated iApp in your BIG-IP
 
 Load the iApp template with the GUI and create an "Application Service". Using the sample above will offer the following screen to fill with parameters.
 
@@ -82,7 +83,7 @@ The generated iApp is a regular iApp. The configuration created can be inspected
 
 ![Sample configuration object list](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/intro_sample_object_list.png)
 
-## Generating Ansible playbooks, Heat templates or iWorkflow JSON files
+# Generating Ansible playbooks, Heat templates or iWorkflow JSON files
 
 It is as simple as:
 

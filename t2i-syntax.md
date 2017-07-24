@@ -95,7 +95,7 @@ ltm pool apache_servers_for_https {
 }
 ```
 
-When instantiating an iApp the pool members are specified as a list of space delimited <ip address:port> elements. Pool member parameters automatically creates an additional parameter named "Properties for the pool" which allows specifying common properties for all members. These can be seen in the first two text lines of the next screenshot.
+When instantiating an iApp the pool members are specified as a list of space delimited <ip address:port> items. Pool member parameters automatically creates an additional parameter named "Properties for the pool" which allows specifying common properties for all members. These can be seen in the first two text lines of the next screenshot.
 
 ![Using pool members example](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/using_pool_members.png)
 
@@ -116,6 +116,10 @@ ltm data-group internal url_filtering {
 }
 ```
 
+Likewise pool members for using this type of parameter just specify the data records as a space separated list.
+
+Unlike pool members there are no common or per data record element properties.
+
 ## Multi-value parameter: AFM Firewall address list
 
 These are defined similarly to pool members too, the syntax is `__fwal__<parameter name>__`  
@@ -130,9 +134,13 @@ security firewall address-list external_prefixes {
 }
 ```
 
+Likewise for other multi-value parameters when using this type of parameter just specify the data records as a space separated list.
+
+tmsh doesn't allow specifying empty firewall address lists and if no address is specified tmsh2iapp automatically populates 255.255.255.255/32.
+
 ## Multi-value parameter: AFM Firewall port list
 
-These are defined similarly to pool members too, the syntax is `__fwpl__<parameter name>__ `  
+These are defined similarly to other multi-value parameters, the syntax is `__fwpl__<parameter name>__ `  
 
 Example:
 
@@ -144,6 +152,31 @@ security firewall port-list allowed_ports {
 }
 ```
 
+Likewise for other multi-value parameters when using this type of parameter just specify the data records as a space separated list.
+
+tmsh doesn't allow specifying empty firewall port lists and if no port is specified tmsh2iapp automatically populates port 65535.
+
+## Multi-value parameter: PEM URL match and nomatch category lists
+
+These are defined similarly to other multi-value parameters, the syntax is `__urlcat_match__<parameter name>__` and `__urlcat_nomatch__<parameter name>__ `
+
+Example:
+
+```
+pem policy customfiltering {
+    rules {
+        filterurls {
+            precedence __filterurls_precedence__
+            http-redirect {
+                redirect-url __url_captive_portal__ 
+            }
+            __urlcat_match__customfiltering_filterurls__
+        }
+[...]
+}
+```
+
+Likewise for other multi-value parameters when using this type of parameter just specify the data records as a space separated list.
 
 # Attributes
 

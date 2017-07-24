@@ -180,7 +180,7 @@ Likewise for other multi-value parameters when using this type of parameter just
 
 # Attributes
 
-In general attributes are optional but you might want to use them to add additional functionality that cannot be done with a tmsh config.
+Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. In general attributes are optional but you might want to use them to add additional functionality that cannot be done with the t2i syntax shown above. 
 
 They are specified at the top of the .t2i file and have following general format: 
 
@@ -262,12 +262,13 @@ ltm data-group external str_testclass_ext {
 
 ## Attributes for the iApp itself `@iapp(<attribute>)`
 
+```
 # description                            User defined description.
 # ignore-verification                    Set to true to temporarily stop the verification of signature or checksum. Signature or checksum is still retained.
 # requires-bigip-version-max             Specifies the maximum version of BIG-IP required by this template.
 # requires-bigip-version-min             Specifies the minimum version of BIG-IP required by this template.
 # requires-modules                       Adds, deletes, or replaces the list of modules that are required to be provisioned or enabled for this template to work.
-
+```
 Examples:
 
 ```

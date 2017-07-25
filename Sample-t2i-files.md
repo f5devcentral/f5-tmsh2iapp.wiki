@@ -12,6 +12,12 @@ Download [web_frontends.t2i](https://raw.githubusercontent.com/wiki/f5devcentral
 
 To use this example just type `tmsh2iapp.pl service web_frontends.t2i`
 
+# A complete example of a VIP using an LTM policy
+
+Download [ltm_policy.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/ltm_policy.t2i)
+
+To use this example just type `tmsh2iapp.pl service ltm_policy.t2i`
+
 # A SNAT with variable number of origins and SNATpool members
 
 Download [snat.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/snat.t2i)

@@ -1,0 +1,30 @@
+@label(__inbound_interface__): Subscriber facing interface
+@label(__outbound_interface__): Internet facing interface
+@label(__inbound_prefix__): IP prefix of the subscriber facing self-ip
+@label(__outbound_prefix__): IP prefix of the Internet facing self-ip
+@label(__mtu__): MTU for all VLANs
+
+net vlan service-chain-01 {
+    cmp-hash src-ip
+    interfaces {
+        __inbound_interface__ { }
+    }
+    mtu __mtu__
+}
+net vlan service-chain-01-ext {
+    cmp-hash dst-ip
+    interfaces {
+        __outbound_interface__ { }
+    }
+    mtu __mtu__
+}
+
+net self service-chain-01 {
+    address __inbound_address__ 
+    vlan @service_folder/service-chain-01 
+}
+net self service-chain-01-ext-subnet {
+    address __outbound_address__ 
+    vlan @service_folder/service-chain-01-ext
+}
+

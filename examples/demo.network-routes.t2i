@@ -1,0 +1,7 @@
+@label(__default_gw__): Default gateway
+
+net route default {
+    gw __default_gw__
+    network default
+}
+

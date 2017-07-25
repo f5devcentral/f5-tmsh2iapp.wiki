@@ -193,7 +193,7 @@ Most attributes are specified at the top of the .t2i file and have following gen
 @attribute_type(<attribute name>): <attribute value of the attribute>
 ```
 
-And there is a `@service_folder` attribute that is used to specify TMSH element's in iApp's folder (see below) that will be used thorough the TMSH config. 
+Additionally there is a `@service_folder` attribute that is used to specify iApp's folder when referencing iApp's configuration elements. This attribute it is not used at the top of the t2i file but thorough all the TMSH config. 
 
 ## Attributes for enhancing the UI of the iApp
 

@@ -247,6 +247,29 @@ Where __<param X>__ are parameters in the .t2i file. The @import tag will create
  
 This URL can be a local file (ie: file:///tmp/mycert.crt), a remote web server (ie: http://mywebserver.local.net/mycert.crt)  etc... any curl URL basically.
 
+Example:
+
+```
+@import(ssl-cert): __mycert__
+@import(ssl-key): __mykey__
+@label(__mycert__): Certificate of this sample SSL profile
+@label(__mykey__): Private key of this sample SSL profile
+
+ltm profile client-ssl my-client-ssl {
+    cert @service_folder/__mycert__ 
+    chain none
+    cipher-group none
+    ciphers !SSLv2:ALL:!DH:!ADH:!EDH:@SPEED
+    defaults-from clientssl
+    inherit-certkeychain true
+    key @service_folder/__mykey__ 
+    passphrase none
+    renegotiation enabled
+    secure-renegotiation request
+}
+```
+
+
 ### Parameter-type specific `@properties(<variable name>): <parameter-type dependent value>`
 
 At the moment this is only required when using external data-groups. When importing external data-groups a @property(__<variable>__) attribute must be set, this is used to:

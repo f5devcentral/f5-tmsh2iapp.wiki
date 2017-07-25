@@ -2,7 +2,7 @@ The t2i file is a regular tmsh configuration which is slightly modified to conve
 
 **1. Remove unwanted items**
 
-These are references to partitions, folders or app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
+These are references to partitions, folders and references to app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
 
 **2. Replace the items that it is desired to be an iApp parameter with __<param name>__**
 
@@ -97,7 +97,7 @@ ltm pool apache_servers_for_https {
 
 When instantiating an iApp the pool members are specified as a list of space delimited <ip address:port> items. Pool member parameters automatically creates an additional parameter named "Properties for the pool" which allows specifying common properties for all members. These can be seen in the first two text lines of the next screenshot.
 
-**Note: this feature cannot be used effectively in many cases because of issues found (not tmsh2iapp specific). See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations) for more details.**
+**Note: this feature cannot be used effectively some cases because of issues found (not tmsh2iapp specific). See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations) for more details.**
 
 ![Using pool members example](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/using_pool_members.png)
 
@@ -184,14 +184,16 @@ Likewise for other multi-value parameters when using this type of parameter just
 
 # Attributes
 
-Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. In general attributes are optional but you might want to use them to add additional functionality that cannot be done with the t2i syntax shown above. 
+Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. Some attributes are completely optional (ie: labels) and some might be necessary depending on the desired iApp functionality.
 
-They are specified at the top of the .t2i file and have following general format: 
+Most attributes are specified at the top of the .t2i file and have following general format: 
 
 ```
 @attribute_type(<parameter name>): <attribute value of the parameter>
 @attribute_type(<attribute name>): <attribute value of the attribute>
 ```
+
+Additionally there is a `@service_folder` attribute that is used to specify iApp's folder when referencing iApp's configuration elements. This attribute it is not used at the top of the t2i file but thorough all the TMSH config. 
 
 ## Attributes for enhancing the UI of the iApp
 
@@ -245,6 +247,29 @@ Where __<param X>__ are parameters in the .t2i file. The @import tag will create
  
 This URL can be a local file (ie: file:///tmp/mycert.crt), a remote web server (ie: http://mywebserver.local.net/mycert.crt)  etc... any curl URL basically.
 
+Example:
+
+```
+@import(ssl-cert): __mycert__
+@import(ssl-key): __mykey__
+@label(__mycert__): Certificate of this sample SSL profile
+@label(__mykey__): Private key of this sample SSL profile
+
+ltm profile client-ssl my-client-ssl {
+    cert @service_folder/__mycert__ 
+    chain none
+    cipher-group none
+    ciphers !SSLv2:ALL:!DH:!ADH:!EDH:@SPEED
+    defaults-from clientssl
+    inherit-certkeychain true
+    key @service_folder/__mykey__ 
+    passphrase none
+    renegotiation enabled
+    secure-renegotiation request
+}
+```
+
+
 ### Parameter-type specific `@properties(<variable name>): <parameter-type dependent value>`
 
 At the moment this is only required when using external data-groups. When importing external data-groups a @property(__<variable>__) attribute must be set, this is used to:
@@ -293,4 +318,54 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 ```
 @iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
 ```
+
+## Attributes for specifying iApp's folder with `@service_folder`
+
+Normally when an iApp creates configuration objects these are created in the iApp's own folder [*]. Depending on tmsh's syntax of the object when using references to these we need to specify iApp's folder. 
+
+In the following example (simplified for clarity) you can see how some objects referenced in the virtual forwarding-firewall need to refer to iApp's folder (custom_ipintelligence, access_link_emulation) and some not (fw_logging_profile) whilst all of them have been defined in the same iApp. For solving this problem the @service_folder token has been created . This token automatically expands to iApp's folder name.
+
+```
+security dos profile custom_dos_profile {
+[...]
+}
+
+security log profile fw_logging_profile {
+[...]
+}
+
+security ip-intelligence policy custom_ipintelligence {
+[...]
+}
+
+net bwc policy access_link_emulation {
+[...]
+}
+
+ltm virtual forwarding-firewall {
+    destination 0.0.0.0:any
+    ip-intelligence-policy @service_folder/custom_ipintelligence
+    mask any
+    profiles {
+        custom_dos_profile
+        fastL4 { }
+    }
+    bwc-policy @service_folder/access_link_emulation
+    security-log-profiles { fw_logging_profile }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans { __forwarding_vlans__ }
+    vlans-enabled
+}
+```
+
+This example can be downloaded in full from tmsh2iapp example [auto-threshold anti-DoS AFM configuration in a single iApp](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.dos.v1.0.0.t2i)
+
+[*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/tmsh2iapp-command-line).
+
+ 
+
+ 
+
 

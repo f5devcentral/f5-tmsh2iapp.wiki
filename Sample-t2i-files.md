@@ -1,6 +1,6 @@
 These .t2i files show specific t2i syntax functionalities creating functional iApps. You can also use these to check how easy it is to create an iApp with tmsh2iapp.
 
-# A pair of HTTP and HTTPS virtual servers
+# Pair of HTTP and HTTPS virtual servers
 
 This example makes use of:
 * label attributes to make compressible the settings being filled
@@ -12,13 +12,19 @@ Download [web_frontends.t2i](https://raw.githubusercontent.com/wiki/f5devcentral
 
 To use this example just type `tmsh2iapp.pl service web_frontends.t2i`
 
-# A SNAT supports variable number of origins and SNATpool members
+# Complete example of a VIP using an LTM policy
+
+Download [ltm_policy.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/ltm_policy.t2i)
+
+To use this example just type `tmsh2iapp.pl service ltm_policy.t2i`
+
+# A SNAT with variable number of origins and SNATpool members
 
 Download [snat.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/snat.t2i)
 
 To use this example just type `tmsh2iapp.pl service snat.t2i`
 
-# An internal data-group with records dynamically set at instantiation time
+# Internal data-group with records dynamically set at instantiation time
 
 The goal of this example is to show the syntax of a dynamic internal data-group without any further configuration elements. A typical example should also include virtual servers, pools, etc...
 
@@ -44,7 +50,7 @@ Download [afm.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2i
 
 To use this example just type `tmsh2iapp.pl system afm.t2i`
 
-# An AFM firewall configuration
+# AFM firewall configuration
 
 This makes use of the multi-value parameter for variable firewall address lists
 
@@ -54,7 +60,7 @@ Download [demo.firewall.v1.1.1.t2i](https://raw.githubusercontent.com/wiki/f5dev
 
 To use this example just type `tmsh2iapp.pl service demo.firewall.v1.1.1.t2i`
 
-# A DPI config with variable list of URL categories
+# DPI config with variable list of URL categories
 
 This PEM module example makes use of the URL categories lists and the @service_folder token.
 

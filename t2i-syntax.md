@@ -2,7 +2,7 @@ The t2i file is a regular tmsh configuration which is slightly modified to conve
 
 **1. Remove unwanted items**
 
-These are references to partitions, folders or app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
+These are references to partitions, folders and references to app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
 
 **2. Replace the items that it is desired to be an iApp parameter with __<param name>__**
 

@@ -327,7 +327,7 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 
 Normally when an iApp creates configuration objects these are created in the iApp's own folder [*]. Depending on tmsh's syntax of the object when using references to these we need to specify iApp's folder. 
 
-In the following example (simplified for clarity) you can see how some objects referenced in the virtual forwarding-firewall need to refer to iApp's folder (custom_ipintelligence, access_link_emulation) and some not (fw_logging_profile) whilst all of them have been defined in the same iApp. For solving this problem the @service_folder token has been created . This token automatically expands to iApp's folder name.
+In the following example (simplified for clarity) you can see how some objects referenced in the virtual forwarding-firewall need to refer to iApp's folder (custom_ipintelligence, access_link_emulation) and some not (custom_dos_profile, fw_logging_profile) whilst all of them have been defined in the same iApp. For solving this problem the @service_folder token has been created . This token automatically expands to iApp's folder name.
 
 ```
 security dos profile custom_dos_profile {

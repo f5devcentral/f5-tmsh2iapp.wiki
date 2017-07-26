@@ -52,6 +52,10 @@ ltm virtual vip_apache {
 }
 ```
 
+## Multi-value parameters: general notes
+
+In the next subsections it is shown see the syntax of the different multi-value parameters. They all share a very similar syntax `__<parameter type>__<parameter name>__` and when instantiating the iApps they values are always an space-sperated list of items.
+
 ## Multi-value parameter: pool members
 
 Starting with a pool like the following

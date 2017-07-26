@@ -2,7 +2,7 @@
 This shows an overview on how to create an iApp with tmsh2iapp for additional details links are provided. 
 
 # Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
-1. Copy the tmsh2iapp.pl utility to the BIG-IP (ie: in your `$HOME` directory in the BIG-IP) and `chmod +x tmsh2iapp.pl`
+1. Copy the tmsh2iapp.pl utility to the BIG-IP (ie: in your `$HOME` directory in the BIG-IP) and execute `chmod +x tmsh2iapp.pl`
 2. Create an initial snapshot of the configuration
 
 `tmsh2iapp snapshot-create <name of snapshot 1>`

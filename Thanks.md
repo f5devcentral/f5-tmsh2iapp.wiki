@@ -1,4 +1,6 @@
-Many thanks for your feedback and help :-) (in Alphabetic order):
+Many thanks for your feedback and help :-)
+
+in alphabetic order
 
 - Foo-Bang CHAN
 - Hitesh Patel

@@ -67,11 +67,11 @@ At this point we have done all the hard work. All the remaining steps are automa
 
 # Generate the iApp template
 
-This is as simple as running the following command
+This is as simple as running the following command:
 
 `./tmsh2iapp.pl service /tmp/sample_config.t2i`
 
-The resulting iApp template will be 
+The resulting iApp template file name will be shown in the screen.
 
 # Trying the generated iApp in your BIG-IP
 

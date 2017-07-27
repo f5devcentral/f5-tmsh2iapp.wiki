@@ -78,13 +78,19 @@ Download [import_ssl.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5
 
 To use this example just type `tmsh2iapp.pl service import_ssl.t2i`
 
+# Aruba Networks ClearPass integration (v2)
+
+Download [ClearPass_NAC_v2.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/ClearPass_NAC_v2.t2i)
+
+This example has been contributed by Stephen Hillier.
+
 # Configure LTMs load-balancing AFMs performing CGNAT
 
 Download [LTM_for_ITC.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/LTM_for_ITC.t2i) and [AFM_for_ITC.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/AFM_for_ITC.t2i)
 
 To use this example just type `tmsh2iapp.pl service LTM_for_ITC.t2i` and `tmsh2iapp.pl service AFM_for_.t2i`
 
-These examples has been contributed by David Pérez Aznarez
+These examples has been contributed by David Pérez Aznarez.
 
 # Configure routes, self-ips and vlans with the service provider dissagregator
 

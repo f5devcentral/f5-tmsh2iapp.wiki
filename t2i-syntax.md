@@ -142,7 +142,7 @@ security firewall address-list external_prefixes {
 }
 ```
 
-Likewise for other multi-value parameters when using this type of parameter just specify the data records as a space separated list.
+Likewise for other multi-value parameters when using this type of parameter just specify the address items (prefixes) as a space separated list.
 
 tmsh doesn't allow specifying empty firewall address lists and if no address is specified tmsh2iapp automatically populates 255.255.255.255/32.
 
@@ -160,7 +160,7 @@ security firewall port-list allowed_ports {
 }
 ```
 
-Likewise for other multi-value parameters when using this type of parameter just specify the data records as a space separated list.
+Likewise for other multi-value parameters when using this type of parameter just specify the ports items as a space separated list.
 
 tmsh doesn't allow specifying empty firewall port lists and if no port is specified tmsh2iapp automatically populates port 65535.
 
@@ -184,7 +184,7 @@ pem policy customfiltering {
 }
 ```
 
-Likewise for other multi-value parameters when using this type of parameter just specify the data records as a space separated list.
+Likewise for other multi-value parameters when using this type of parameter just specify the URL categories items as a space separated list.
 
 # Attributes
 

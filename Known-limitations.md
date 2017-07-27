@@ -1,4 +1,4 @@
-The known limitations reported in this page are issues that are not caused by an issue caused by tmsh2iapp itself but by limitations found when running the created iApps in the BIG-IP. If you are affected by any of the following issues, please open a case in F5 Support and request linking the case with the bug ID indicated below.
+The known limitations reported in this page are issues that are not caused by an issue of tmsh2iapp itself but by limitations found when running the created iApps in the BIG-IP. If you are affected by any of the following issues, please open a case in F5 Support and request linking the case with the bug ID indicated below.
 
 * For dynamically-created records in internal data groups it has been found that the data-group must be created initially with no records. In other words the iApp will have to be instantiated twice: first with no data records and the second time re-configured with the elements on it. This issue is not tmsh2iapp specific and has been identified as bug ID 373568.
 

@@ -154,7 +154,7 @@ Example:
 
 ```
 security firewall port-list allowed_ports {
-    addresses {
+    ports {
         __fwpl__allowed_ports__
     }
 }

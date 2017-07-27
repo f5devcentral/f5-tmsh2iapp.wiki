@@ -18,7 +18,7 @@ This shows an overview on how to create an iApp with tmsh2iapp for additional de
 
 # Modify the baseline t2i file
 
-1. The baseline t2i file is created in the /var/tmp directory, copy this file to /tmp and edit it.
+1. The baseline t2i file is created in the /var/tmp directory, copy this file to /tmp, give it a meaningful file name (this will be iApps name) and edit it.
 2. Replace the items that you want to have as parameters of the iApp, ie: IP addresses, ports lists of pool members, data-group records, firewall address or port lists, etc...
 3. Optionally add labels to these parameters. 
 

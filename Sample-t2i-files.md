@@ -82,6 +82,8 @@ To use this example just type `tmsh2iapp.pl service import_ssl.t2i`
 
 Download [ClearPass_NAC_v2.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/ClearPass_NAC_v2.t2i)
 
+To use this example just type `tmsh2iapp.pl service ClearPass_NAC_v2.t2i`
+
 This example has been contributed by Stephen Hillier.
 
 # Configure LTMs load-balancing AFMs performing CGNAT

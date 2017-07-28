@@ -8,6 +8,9 @@ This shows an overview on how to create an iApp with tmsh2iapp for additional de
 `tmsh2iapp snapshot-create <name of snapshot 1>`
 
 3. Use the BIG-IP GUI to create the configuration that you want to be a standalone iApp
+
+Note: Avoid creating BIG-IP configuration elements that have hyphen in their names because iApps don't support hyphen "-" in the parameter names. So for example, when creating a pool where its members is a parameter of the iApp the pool name cannot have a hyphen in its name. In any case tmsh2iapp will avoid generating the iApp when this type of situation arises.
+
 4. Create a second snapshot of the configuration
 
 `tmsh2iapp snapshot-create <name of snapshot 2>`

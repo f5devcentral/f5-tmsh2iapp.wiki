@@ -62,8 +62,6 @@ ltm virtual vip_apache-ssl {
 
 In this example you cal already see that plain parameters have the format `__<param name>__` and the pool members have have the format `__pm__<pool_name>__`.
 
-**When choosing the name for the parameters It is very important to take into account that iApps cannot have parameter names with hyphen "-" in them.**
-
 Details of the different options of the t2i file are described in the [t2i syntax page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/t2i-syntax) in this wiki.
 
 Note that creating the t2i file can also be done manually by directly editing the file or copy and pasting the relevant sections of the bigip.conf

@@ -4,10 +4,6 @@
 
 Yes they are. You can use them vthe ery same way as any other iApp. Furthermore tmsh2iapp is able to create iApps that match iWorkflow requirements. The iApps generated can also be used with other orchestration tools and actually tmsh2iapp can also generate baseline playbooks, Heat templates and iWorkflow JSON import files to use them easily. This reduces even further the amount of work required to deploy a service.
 
-* **When I load the template in the BIG-IP I get a message like `... 01070734:3: Configuration error: ... Invalid character (-) ... error 10: Missing RCURLY`, what is it?**
-
-This is caused because some parameter has a hyphen "-" in its name. iApps cannot have parameter names with hyphen in them.
-
 * **Can I assign a value with curly braces to a parameter?**
 
 Yes. When passing a string that contains curly braces this should be within double quotes to avoid TCL interpret it, ie: { a_value } should be specified as "{ a_value }"

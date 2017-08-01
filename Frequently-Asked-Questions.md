@@ -18,3 +18,7 @@ For iApps that are meant to be used with the GUI at some point, it is suggested 
 
 If you find an error like `... script did not successfully complete ... while executing tmsh::load sys config merge file ...` you can inspect the resulting configuration by checking the indicated .cfg file. It is not removed after the iApp is loaded. 
 
+In any case, please open an issue in this page and report the problem with the .t2i and the version of tmsh2iapp that you are using.
+
+
+

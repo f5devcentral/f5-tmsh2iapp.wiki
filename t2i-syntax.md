@@ -8,7 +8,7 @@ These are references to partitions, folders and references to app-services. Typi
 
 Most of the parameters are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. The syntax has been kept as simple as possible.
 
-**When choosing the name for the parameter It is very important to take into account that iApps cannot have parameter names with hyphen "-" in them.**
+Note: Avoid creating BIG-IP configuration elements that have hyphen in their names because iApps don't support hyphen "-" in the parameter names. So for example, when creating a pool where its members is a parameter of the iApp the pool name cannot have a hyphen in its name. In any case tmsh2iapp will avoid generating the iApp when this type of situation arises.
 
 **3. Add attributes if necessary**
 

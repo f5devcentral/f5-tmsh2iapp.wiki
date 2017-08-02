@@ -6,7 +6,7 @@ This is a good example to start with, it only contains two VIPs and two pools.
 
 Download [web_frontends_simple.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/web_frontends_simple.t2i)
 
-To use this example just type `tmsh2iapp.pl service web_frontends.t2i`
+To use this example just type `tmsh2iapp.pl service web_frontends_simple.t2i`
 
 # A more comprehensive pair of HTTP and HTTPS virtual servers
 

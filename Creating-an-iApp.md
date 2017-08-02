@@ -8,6 +8,9 @@ This shows an overview on how to create an iApp with tmsh2iapp for additional de
 `tmsh2iapp snapshot-create <name of snapshot 1>`
 
 3. Use the BIG-IP GUI to create the configuration that you want to be a standalone iApp
+
+Note: Avoid creating BIG-IP configuration elements that have hyphen in their names because iApps don't support hyphen "-" in the parameter names. So for example, when creating a pool where its members is a parameter of the iApp the pool name cannot have a hyphen in its name. In any case tmsh2iapp will avoid generating the iApp when this type of situation arises.
+
 4. Create a second snapshot of the configuration
 
 `tmsh2iapp snapshot-create <name of snapshot 2>`
@@ -18,7 +21,7 @@ This shows an overview on how to create an iApp with tmsh2iapp for additional de
 
 # Modify the baseline t2i file
 
-1. The baseline t2i file is created in the /var/tmp directory, copy this file to /tmp and edit it.
+1. The baseline t2i file is created in the /var/tmp directory, copy this file to /tmp, give it a meaningful file name (this will be iApp's name) and edit it.
 2. Replace the items that you want to have as parameters of the iApp, ie: IP addresses, ports lists of pool members, data-group records, firewall address or port lists, etc...
 3. Optionally add labels to these parameters. 
 

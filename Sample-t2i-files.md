@@ -1,12 +1,17 @@
 These .t2i files show specific t2i syntax functionalities creating functional iApps. You can also use these to check how easy it is to create an iApp with tmsh2iapp.
 
-# Pair of HTTP and HTTPS virtual servers
+# A simple config of a pair of HTTP and HTTPS virtual servers
 
-This example makes use of:
-* label attributes to make compressible the settings being filled
-* property attributes to add validation code to the settings being filled (see the second screenshot below)
-* An static internal data-groups. the records can be modified with the UI after creation.
-* iRules
+This is a good example to start with, it only contains two VIPs and two pools. 
+
+Download [web_frontends_simple.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/web_frontends_simple.t2i)
+
+To use this example just type `tmsh2iapp.pl service web_frontends_simple.t2i`
+
+# A more comprehensive pair of HTTP and HTTPS virtual servers
+
+This example creates two VIPs and two pools and additionally makes use of iRules and 
+a static internal data-group. The data records have to be added after the iApp has initially been initially instantiated with no data records.
 
 Download [web_frontends.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/web_frontends.t2i)
 
@@ -78,13 +83,21 @@ Download [import_ssl.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5
 
 To use this example just type `tmsh2iapp.pl service import_ssl.t2i`
 
+# Aruba Networks ClearPass integration (v2)
+
+Download [ClearPass_NAC_v2.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/ClearPass_NAC_v2.t2i)
+
+To use this example just type `tmsh2iapp.pl service ClearPass_NAC_v2.t2i`
+
+This example has been contributed by Stephen Hillier.
+
 # Configure LTMs load-balancing AFMs performing CGNAT
 
 Download [LTM_for_ITC.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/LTM_for_ITC.t2i) and [AFM_for_ITC.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/AFM_for_ITC.t2i)
 
 To use this example just type `tmsh2iapp.pl service LTM_for_ITC.t2i` and `tmsh2iapp.pl service AFM_for_.t2i`
 
-These examples has been contributed by David Pérez Aznarez
+These examples has been contributed by David Pérez Aznarez.
 
 # Configure routes, self-ips and vlans with the service provider dissagregator
 

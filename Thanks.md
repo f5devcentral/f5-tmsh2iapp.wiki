@@ -6,5 +6,6 @@ in alphabetic order
 - Hitesh Patel
 - Luke Siler
 - Manju Bhat
+- Payal Singh
 
 

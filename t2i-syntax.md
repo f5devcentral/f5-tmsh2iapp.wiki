@@ -4,9 +4,11 @@ The t2i file is a regular tmsh configuration which is slightly modified to conve
 
 These are references to partitions, folders and references to app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
 
-**2. Replace the items that it is desired to be an iApp parameter with __<param name>__**
+**2. Replace the items that it is desired to make them iApp parameters with `__<param name>__`**
 
 Most of the parameters are single value items and there are others like pool members, data-group records, etc.. that might be multi-item. Depending of the type value you want to have as parameter slightly different syntax is used. The syntax has been kept as simple as possible.
+
+Note: Avoid creating BIG-IP configuration elements that have hyphen in their names because iApps don't support hyphen "-" in the parameter names. So for example, when creating a pool where its members is a parameter of the iApp the pool name cannot have a hyphen in its name. In any case tmsh2iapp will avoid generating the iApp when this type of situation arises.
 
 **3. Add attributes if necessary**
 

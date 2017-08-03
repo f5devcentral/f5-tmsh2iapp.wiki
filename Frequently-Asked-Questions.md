@@ -1,4 +1,3 @@
-# Running an iApp created with tmsh2iapp
 
 * **Are iApps generated with tmsh2iapp regular iApps?**
 

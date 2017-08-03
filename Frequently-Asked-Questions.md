@@ -13,6 +13,19 @@ Yes. When passing a string that contains curly braces this should be within doub
 This typically means that a mandatory parameter don't have a value. 
 
 For iApps that are meant to be used with the GUI at some point, it is suggested to either apply `default` values or use the `required` property when tmsh requires them. These are applied by using the @apl attribute. Note that APL's `required` and `default` values are not used by automation tools (ie: Heat, ansible, ...).
+* **When I try to load the iApp template I get the following error `... Syntax Error ... incomplete command ...`, what is it?**
+
+If when trying to load the template iApp you get something like:
+
+```
+[root@bigip:Active:Standalone] tmp # tmsh load sys config merge file myiapp.tmpl 
+Loading configuration...
+  /tmp/myiapp.tmpl
+Syntax Error:(/tmp/myiapp.tmpl at line: XXX) incomplete command
+```
+
+Then double check the .t2i file it might have missing some missing closing curly bracket `}`. If you cannot find it in a first glance you might want to reduce the config until you identify where it is missing.
+
 
 * **My iApp doesn't instantiate, where I should look?**
 

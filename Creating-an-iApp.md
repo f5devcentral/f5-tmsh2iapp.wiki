@@ -2,7 +2,7 @@
 This shows an overview on how to create an iApp with tmsh2iapp for additional details links are provided. 
 
 # Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
-1. Copy the tmsh2iapp.pl utility to the BIG-IP in the /tmp directory of the BIG-IP. We will use this directory as our main working directory. Set execute permissions to the utility with `chmod +x tmsh2iapp.pl`.
+1. Copy the tmsh2iapp.pl utility to the BIG-IP in the `/tmp` directory of the BIG-IP. We will use this directory as our main working directory. Set execute permissions to the utility with `chmod +x tmsh2iapp.pl`.
 
 2. Create an initial snapshot of the configuration
 

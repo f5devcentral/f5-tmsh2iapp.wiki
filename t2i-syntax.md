@@ -2,7 +2,12 @@ The t2i file is a regular tmsh configuration which is slightly modified to conve
 
 **1. Remove unwanted items**
 
-These are references to partitions, folders and references to app-services. Typically nodes are also removed since the iApps create them automatically when creating pools.
+You have to eliminate the following items from the .t2i file:
+
+* References to partitions, folders and app-services entries. 
+* References to traffic-groups, this way you can specify at deployment time in which traffic group you want a service to be deployed.
+* Typically nodes are also removed since the iApps create them automatically when creating pools.
+* ltm virtual-address should be removed too because ltm virtual elements create them automatically too.
 
 **2. Replace the items that it is desired to make them iApp parameters with `__<param name>__`**
 

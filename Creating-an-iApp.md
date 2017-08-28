@@ -6,7 +6,7 @@ This shows an overview on how to create an iApp with tmsh2iapp for additional de
 
 2. Create an initial snapshot of the configuration
 
-`./tmsh2iapp snapshot-create <name of snapshot 1>`
+`./tmsh2iapp.pl snapshot-create <name of snapshot 1>`
 
 3. Use the BIG-IP GUI to create the configuration that you want to be a standalone iApp
 
@@ -14,11 +14,11 @@ Note: Avoid creating BIG-IP configuration elements that have hyphen in their nam
 
 4. Create a second snapshot of the configuration
 
-`./tmsh2iapp snapshot-create <name of snapshot 2>`
+`./tmsh2iapp.pl snapshot-create <name of snapshot 2>`
 
 5. Create the baseline .t2i
 
-`./tmsh2iapp t2i-create <name of snapshot 1> <name of snapshot 2>`
+`./tmsh2iapp.pl t2i-create <name of snapshot 1> <name of snapshot 2>`
 
 # Modify the baseline t2i file
 
@@ -61,7 +61,7 @@ ltm virtual vip_apache-ssl {
 }
 ```
 
-In this example you cal already see that plain parameters have the format `__<param name>__` and the pool members have have the format `__pm__<pool_name>__`.
+In this example you can already see that plain parameters have the format `__<param name>__` and the pool members have have the format `__pm__<pool_name>__`.
 
 Details of the different options of the t2i file are described in the [t2i syntax page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/t2i-syntax) in this wiki.
 

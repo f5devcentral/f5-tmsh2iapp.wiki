@@ -15,7 +15,7 @@ and
 
 Where service `service1.app` and `service2.app` are folders that iApps automatically create for you. You don't have to do anything to achieve this. This is the intended way of working of iApps and one of the reasons they are so useful.
 
-If this explanation is not clear enough don't worry: create an iApp and deploy and instantiate it several times. You will see that there is no object naming clash.
+If this explanation is not clear enough don't worry: create an iApp and instantiate it several times. You will see that there is no object naming clash.
 
 * **Can I assign a value with curly braces to a parameter?**
 

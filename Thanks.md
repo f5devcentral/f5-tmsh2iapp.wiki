@@ -7,5 +7,6 @@ in alphabetic order
 - Luke Siler
 - Manju Bhat
 - Payal Singh
+- Terence Kam
 
 

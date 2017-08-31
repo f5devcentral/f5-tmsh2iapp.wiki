@@ -2,6 +2,12 @@ The known limitations reported in this page are issues that are not caused by an
 
 * For dynamically-created records in internal data groups it has been found that the data-group must be created initially with no records. In other words the iApp will have to be instantiated twice: first with no data records and the second time re-configured with the elements on it. This issue is not tmsh2iapp specific and has been identified as bug ID 373568.
 
-* Common properties for all pool members cannot be effectively used in some cases because of the following issues found:
-  * Bug ID 671372 - create pool and modify all of its members in a single TMSH transaction fails. This is not tmsh2iapp specific and impacts what it can be done from tmsh2iapp likewise ID 373568. See C2469542 for more details.
-  * Opened case C2470063 - there seems to be a bug when setting the state of pool members, ie: "state user-down". This seems not to be tmsh2iapp specific.
+* Common properties for all pool members cannot be effectively. In a nutshell in order to use the "Common properties" field you have to 1) instantiate your iApp first, without the common properties then reconfigure it applying them and 2) you cannot use state user-down|user-up".
+  
+  These limitations come from the following issues found (not tmsh2iapp specific):
+
+  * Bug ID 671372 - create pool and modify all of its members in a single TMSH transaction fails. See C2469542 for more details.
+  * Bug ID 680917 - when setting the state of pool members "state user-down|user-up". See C2470063 for more details.
+
+
+

@@ -9,7 +9,7 @@ The known limitations reported in this page are issues that are not caused by an
   * Bug ID 671372 - create pool and modify all of its members in a single TMSH transaction fails. See C2469542 for more details.
   * Bug ID 680917 - when setting the state of pool members "state user-down|user-up". See C2470063 for more details.
 
-  A suggestion to workaround these has been proposed by John Tapparo. I will try to re-code tmsh2iapp to use it.
+   A suggestion to workaround ID 680917 has been proposed by John Tapparo. I will try to re-code tmsh2iapp to use it.
 
 
 

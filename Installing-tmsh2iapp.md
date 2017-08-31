@@ -9,8 +9,10 @@ If you prefer instead using tmsh2iapp in a workstation/development server you ca
 
 * CentOS 7.1
 
-I only had to install the JSON module, other modules came pre-installed as part of perl.
+I only had to install the JSON module: 
 
 `yum install perl-JSON`
+
+The other modules came pre-installed as part of perl.
 
 * [Let me know what what you had to do in your Operating System of choice]

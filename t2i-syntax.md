@@ -193,6 +193,49 @@ pem policy customfiltering {
 
 Likewise for other multi-value parameters when using this type of parameter just specify the URL categories items as a space separated list.
 
+## Multi-value parameter: __local__ variables for per BIG-IP parameters 
+
+This type of variables are intended to be used for parameters that require values specific for each BIG-IP in a cluster which are part of the base config and thus they are not sync'ed when config-sync is performed.
+
+The most typical example is using it for Non-Floating self-IPs but this can be useful for others like SNMP location.
+
+The syntax is very similar to regular variables but adding the __local prefix. An example follows:
+
+```
+@label(__local__self_vxlan__): IP address with prefix of the self interface connected to the VxLAN
+net self self-vxlan-__vxlanid__ {
+    address __local__self_vxlan__
+    traffic-group /Common/traffic-group-local-only
+    vlan vxlan-__vxlanid__
+}
+```
+
+When there is a __local__ variable defined in a .t2i file the tmsh2iapp tool automatically generates an additional iApp parameter to indicate the BIG-IPs host names where the values are going to be applied following the same order. This automatic variable is called local__bigip_names.
+
+Following the above example if we apply the next values (ie: in the GUI):
+
+```
+local__bigip_names: bigip1 bigip2
+local__self_vxlan: 1.2.3.4/24 1.2.3.5/24
+```
+Then bigip1 will apply the value 1.2.3.4/24 and bigip2 will apply the value 1.2.3.5/24.
+
+Note that the names of the BIG-IP's are matched with the beginning of the BIG-IP's FQDN's. It is not necessary to specify the full name, it can be "bigip1.subdomain1 bigip1.subdomain2" or just "bigip1 bigip2" as shown in the example.
+
+The values stored in the variables are defined as TCL lists, ie you can use the following formats when assigning the values for the different BIG-IPs.
+
+```
+Exemple 1: value1 value2 value3 value4
+Example 2: {value1} {value2} {value3} {value4}
+Example 3: {some multi value1} {} {another multi value3} {and yet one more multi value4}
+```
+
+In other words, the two benefits of defining them as TCL lists allow:
+* multi-word values
+* empty values are possible too
+
+See also the provided example in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Sample-t2i-files) which also includes an screenshot.
+
 # Attributes
 
 Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. Some attributes are completely optional (ie: labels) and some might be necessary depending on the desired iApp functionality.

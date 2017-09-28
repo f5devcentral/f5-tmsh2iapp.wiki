@@ -2,5 +2,7 @@ This page contains a changelog of features, for a detailed list of changes in th
 
 ```
 Jul 31, 2017 - Initial release in github.com
-Sep 28, 2017 - Introduction of __local__ variables and incorporated two fixes, specially remarkable is the one that sometimes produced different iApps from a given .t2i. Existing iApps that have been already generated and work fine don't need to be re-generated. 
+Sep 28, 2017 - Introduction of __local__ variables and incorporated two fixes, 
+               Specially remarkable is the one that sometimes produced different iApps from a given .t2i. 
+               Existing iApps that have been already generated and work fine don't need to be re-generated. 
 ```

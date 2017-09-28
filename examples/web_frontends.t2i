@@ -1,5 +1,5 @@
 @label(__vs_address__): Address used for the HTTP and HTTPS virtual servers
-@properties(__vs_address__): display "large" validator "IpAddress"
+@apl(__vs_address__): display "large" validator "IpAddress"
 @label(__pm__apache_servers_for_http__): Apache servers for HTTP
 @label(__pm__apache_servers_for_https__): Apache servers for HTTPS
 

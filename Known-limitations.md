@@ -11,5 +11,7 @@ The known limitations reported in this page are issues that are not caused by an
 
    A suggestion to workaround ID 680917 has been proposed by John Tapparo. I will try to re-code tmsh2iapp to use it.
 
+* When creating an iApp that manages traffic-group-1 settings it works fine until the time the iApp needs to be deleted then the iApp fails because traffic-group-1 is a built-in traffic-group that cannot be deleted. This might happen with other built-in objects. The ideal behaviour would be to bring them to their factory default settings.
+
 
 

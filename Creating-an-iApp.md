@@ -1,22 +1,31 @@
 
 This shows an overview on how to create an iApp with tmsh2iapp for additional details links are provided. 
 
-# Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
-1. Copy the tmsh2iapp.pl utility to the BIG-IP in the `/tmp` directory of the BIG-IP. We will use this directory as our main working directory. Set execute permissions to the utility with `chmod +x tmsh2iapp.pl`.
+# Install the tmsh2iapp utility
 
-2. Create an initial snapshot of the configuration
+Given that when using tmsh2iapp you might also do some file manipulation (copies, deletes, etc...) It is recommended that you don't use tmsh2iapp in a production BIG-IP and instead it is suggested using either a workstation or a non production BIG-IP. Using a BIG-IP VE with a LAB license is suggested (95$ USD only). This will help you testing the resulting iApps too.
+
+1. Copy the tmsh2iapp.pl file to the BIG-IP in the `/tmp` directory of the BIG-IP. We will use this directory as our main working directory. Set execute permissions to the utility with `chmod +x tmsh2iapp.pl`.
+
+Alternatively see the [Installing tmsh2iapp page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Installing-tmsh2iapp) if you want to install the tool in a Linux machine.
+
+# Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
+
+You can create a baseline .t2i file by just copy & paste sections of an existing configuration or alternatively use the following procedure which will extract the relevant sections of a config that you create with the GUI.
+
+1. Create an initial snapshot of the configuration
 
 `./tmsh2iapp.pl snapshot-create <name of snapshot 1>`
 
-3. Use the BIG-IP GUI to create the configuration that you want to be a standalone iApp
+2. Use the BIG-IP GUI to create the configuration that you want to be a standalone iApp
 
 Note: Avoid creating BIG-IP configuration elements that have hyphen in their names because iApps don't support hyphen "-" in the parameter names. So for example, when creating a pool where its members is a parameter of the iApp the pool name cannot have a hyphen in its name. In any case tmsh2iapp will avoid generating the iApp when this type of situation arises.
 
-4. Create a second snapshot of the configuration
+3. Create a second snapshot of the configuration
 
 `./tmsh2iapp.pl snapshot-create <name of snapshot 2>`
 
-5. Create the baseline .t2i
+4. Create the baseline .t2i
 
 `./tmsh2iapp.pl t2i-create <name of snapshot 1> <name of snapshot 2>`
 

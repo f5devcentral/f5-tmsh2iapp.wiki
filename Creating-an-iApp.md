@@ -97,7 +97,7 @@ The generated iApp is a regular iApp. The configuration created can be inspected
 
 # Generating Ansible playbooks, Heat templates or iWorkflow JSON files
 
-It is as simple as:
+These allow you to deploy the generated iApp by creating Ansible playbook/Heat template/iWorkflow import files with iApp's variables ready to be filled in. Creating these is as simple as:
 
 For Ansible playbooks: `./tmsh2iapp.pl ansible-create /tmp/sample_config.t2i`
 

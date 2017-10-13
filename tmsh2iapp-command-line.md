@@ -3,7 +3,12 @@ The next output is the help that can be seen from the tool when running `tmsh2ia
 ```
 Synopsis:
 
-- iApp creation: tmsh2iapp.pl (service|service-disable-strict-updates|common|common-disable-strict-updates|system) <template file with .t2i extension>
+- iApp creation: 
+
+   tmsh2iapp.pl (service|nofolder|common) <template file with .t2i extension>
+   tmsh2iapp.pl (service|nofolder|common)-disable-strict-updates <template file with .t2i extension>
+   tmsh2iapp.pl system <template file with .t2i extension>
+
 - Heat template: tmsh2iapp.pl heat-create <template file with .t2i extension>
 - Ansible playbook: tmsh2iapp.pl ansible-create <template file with .t2i extension>
 - iWorkflow JSON files: tmsh2iapp.pl (iworkflow-template-import|iworkflow-json-apl) <template file with .t2i extension>

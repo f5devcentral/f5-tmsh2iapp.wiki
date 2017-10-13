@@ -247,7 +247,7 @@ Most attributes are specified at the top of the .t2i file and have following gen
 @attribute_type(<attribute name>): <attribute value of the attribute>
 ```
 
-Additionally there is a `@service_folder` attribute that is used to specify iApp's folder when referencing iApp's configuration elements. This attribute it is not used at the top of the t2i file but thorough all the TMSH config. 
+Additionally there two attributes named `@service_folder` and `@partition` which are used to allow referencing iApp's configuration elements. These attributes are not used at the top of the t2i file but thorough all the TMSH config. See next subsections for more details.
 
 ## Attributes for enhancing the UI of the iApp
 
@@ -373,7 +373,7 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 @iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
 ```
 
-## Attributes for specifying iApp's folder with `@service_folder`
+## Within-config attributes - specifying iApp's folder with `@service_folder`
 
 Normally when an iApp creates configuration objects these are created in the iApp's own folder [*]. Depending on tmsh's syntax of the object when using references to these we need to specify iApp's folder. 
 
@@ -418,8 +418,21 @@ This example can be downloaded in full from tmsh2iapp example [auto-threshold an
 
 [*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/tmsh2iapp-command-line).
 
- 
+## Within-config attributes - specifying iApp's partition with `@partition`
 
- 
+It has been found that when creating iApps with the `nofolder` option Self-IPs are created in /Common regardless in which partition the iApp is instantiated.
+
+Let's suppose that we want to create an iApp with the nofolder option, ie: `tmsh2iapp.pl nofolder self_nofolder.t2i`. In this case you will need to specify the partition otherwise the iApp engine will create the self-IP in the /Common regardless the partition where the iApp has been created. To overcome this behavior use the `@partition` attribute as follows:
+
+```
+@label(__self_ip_prefix__): IP prefix of the test self-ip
+
+net self @partition/test {
+    address __self_ip_prefix__
+    allow-service all
+    traffic-group traffic-group-local-only
+    vlan provider
+}
+```
 
 

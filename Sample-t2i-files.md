@@ -89,7 +89,7 @@ Download [ClearPass_NAC_v2.t2i](https://raw.githubusercontent.com/wiki/f5devcent
 
 To use this example just type `tmsh2iapp.pl service ClearPass_NAC_v2.t2i`
 
-This example have been contributed by Stephen Hillier.
+This example has been contributed by Stephen Hillier.
 
 # Configure LTMs load-balancing AFMs performing CGNAT
 
@@ -97,7 +97,7 @@ Download [LTM_for_ITC.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f
 
 To use this example just type `tmsh2iapp.pl service LTM_for_ITC.t2i` and `tmsh2iapp.pl service AFM_for_.t2i`
 
-These examples has been contributed by David Pérez Aznarez.
+These examples have been contributed by David Pérez Aznarez.
 
 # Configure routes, self-ips and vlans with the service provider dissagregator
 

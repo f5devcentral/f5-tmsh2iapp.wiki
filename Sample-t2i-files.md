@@ -89,7 +89,7 @@ Download [ClearPass_NAC_v2.t2i](https://raw.githubusercontent.com/wiki/f5devcent
 
 To use this example just type `tmsh2iapp.pl service ClearPass_NAC_v2.t2i`
 
-This example has been contributed by Stephen Hillier.
+This example have been contributed by Stephen Hillier.
 
 # Configure LTMs load-balancing AFMs performing CGNAT
 
@@ -101,7 +101,7 @@ These examples has been contributed by David Pérez Aznarez.
 
 # Configure routes, self-ips and vlans with the service provider dissagregator
 
-Download [demo.network-config.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.network-config.t2i) and [demo.network-routes.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/network-routes.t2i)
+Download [demo.network-config.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.network-config.t2i) and [demo.network-routes.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.network-routes.t2i)
 
 To use this example just type `tmsh2iapp.pl service demo.network-config.t2i` and `tmsh2iapp.pl service demo.network-routes.t2i`
 

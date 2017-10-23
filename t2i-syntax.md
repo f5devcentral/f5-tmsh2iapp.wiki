@@ -435,4 +435,5 @@ net self @partition/test {
 }
 ```
 
+Note that this attribute can be used anywhere within the `.t2i` file, just like `@service_folder`.
 

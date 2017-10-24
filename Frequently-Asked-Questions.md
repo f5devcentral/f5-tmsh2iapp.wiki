@@ -26,6 +26,7 @@ Yes. When passing a string that contains curly braces this should be within doub
 This typically means that a mandatory parameter doesn't have a value. 
 
 For iApps that are meant to be used with the GUI at some point, it is suggested to either apply `default` values or use the `required` property when tmsh requires them. These are applied by using the @apl attribute. Note that APL's `required` and `default` values are not used by automation tools (ie: Heat, ansible, ...).
+
 * **When I try to load the iApp template I get the following error `... Syntax Error ... incomplete command ...`, what is it?**
 
 If you get something like below when trying to load the template iApp: 
@@ -39,12 +40,21 @@ Syntax Error:(/tmp/myiapp.tmpl at line: XXX) incomplete command
 
 Then double check the .t2i file. It might be missing some closing curly bracket `}`. If you cannot find it at a first glance you might want to reduce the config until you identify where it is missing.
 
+* **When I try to load the iApp template I get the following error `... Unexpected character at '\r' ...`, what is it?**
+
+If you find an error similar to the following
+
+```
+Loading configuration... /tmp/myiapp.tmpl 01070734:3:
+Configuration error:
+/Common/myiapp: line 9,91: error 1: Unexpected character at '\r'
+/Common/myiapp: line 10,17: error 3: No viable alternative at input '}' Unexpected Error: Loading configuration process failed.
+```
+Check if the .t2i or .tmpl file have `DOS CR` characters in them.
 
 * **My iApp doesn't instantiate, where I should look?**
 
 If you find an error like `... script did not successfully complete ... while executing tmsh::load sys config merge file ...` you can inspect the resulting configuration by checking the indicated .cfg file. It is not removed after the iApp is loaded. 
 
 In any case, please open an issue in this page and report the problem with the .t2i and the version of tmsh2iapp that you are using.
-
-
 

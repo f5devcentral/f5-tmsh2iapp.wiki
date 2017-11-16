@@ -7,11 +7,12 @@ If you prefer instead using tmsh2iapp in a workstation/development server you ca
 
 Next I will put the instructions for as many OSes as possible. Please feel free to submit instructions on how to install these modules in your Operating System of choice.
 
-* CentOS 7.1
+* CentOS 7/RedHat 7
 
 I only had to install the JSON module: 
 
 `yum install perl-JSON`
+
 
 The other modules came pre-installed as part of perl.
 

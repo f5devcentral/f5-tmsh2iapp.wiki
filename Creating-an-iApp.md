@@ -2,7 +2,7 @@
 This shows an overview on how to create an iApp with tmsh2iapp. For additional details follow the links.
 # Install the tmsh2iapp utility
 
-Given that when using tmsh2iapp you might also do some file manipulation (copies, deletes, etc...) It is recommended that you don't use tmsh2iapp in a production BIG-IP and instead it is suggested using either a workstation or a non production BIG-IP. Using a BIG-IP VE with a LAB license is suggested (95$ USD only). This will help you testing the resulting iApps too.
+Given that when using tmsh2iapp you might also do some file manipulation (copies, deletes, etc...) It is recommended that you don't use tmsh2iapp in a production BIG-IP and instead it is suggested using either a workstation or a non production BIG-IP. Using a BIG-IP VE with a LAB license is suggested (95$ USD only and includes all modules!). This will help you testing the resulting iApps too.
 
 1. Copy the tmsh2iapp.pl file to the BIG-IP in the `/tmp` directory of the BIG-IP. We will use this directory as our main working directory. Set execute permissions to the utility with `chmod +x tmsh2iapp.pl`.
 

@@ -97,11 +97,11 @@ Download [LTM_for_ITC.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f
 
 To use this example just type `tmsh2iapp.pl service LTM_for_ITC.t2i` and `tmsh2iapp.pl service AFM_for_.t2i`
 
-These examples has been contributed by David Pérez Aznarez.
+These examples have been contributed by David Pérez Aznarez.
 
 # Configure routes, self-ips and vlans with the service provider dissagregator
 
-Download [demo.network-config.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.network-config.t2i) and [demo.network-routes.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/network-routes.t2i)
+Download [demo.network-config.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.network-config.t2i) and [demo.network-routes.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.network-routes.t2i)
 
 To use this example just type `tmsh2iapp.pl service demo.network-config.t2i` and `tmsh2iapp.pl service demo.network-routes.t2i`
 
@@ -153,3 +153,15 @@ Note that this example shows how service and system iApps can be combined. The o
 Download [dos_auto_threshold.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dos_auto_threshold.t2i) [dos_logging.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dos_logging.t2i) [dos_forwarding_services.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/dos_forwarding_services.t2i)
 
 Next are shown some screenshots. As it can be seen the inputs required for the iApps are minimal. These could be adapted if required.
+
+# Per BIG-IP base configurations using __local__ variables: VxLAN tunnels with routing domains
+
+This example of __local__ variables creates a VxLAN tunnel including self-IPs in a cluster of any number of BIG-IPs. The self-IPs are created in a routing domain specific of the VxLAN. 
+
+Download [vxlan-network-rd.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/vxlan-network-rd.t2i)
+
+Example usage is shown in the next screenshot
+
+![vxlan-network-rd screenshot](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/vxlan-network-rd.png)
+
+

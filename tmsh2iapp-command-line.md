@@ -3,7 +3,12 @@ The next output is the help that can be seen from the tool when running `tmsh2ia
 ```
 Synopsis:
 
-- iApp creation: tmsh2iapp.pl (service|service-disable-strict-updates|common|common-disable-strict-updates|system) <template file with .t2i extension>
+- iApp creation: 
+
+   tmsh2iapp.pl (service|nofolder|common) <template file with .t2i extension>
+   tmsh2iapp.pl (service|nofolder|common)-disable-strict-updates <template file with .t2i extension>
+   tmsh2iapp.pl system <template file with .t2i extension>
+
 - Heat template: tmsh2iapp.pl heat-create <template file with .t2i extension>
 - Ansible playbook: tmsh2iapp.pl ansible-create <template file with .t2i extension>
 - iWorkflow JSON files: tmsh2iapp.pl (iworkflow-template-import|iworkflow-json-apl) <template file with .t2i extension>
@@ -20,10 +25,17 @@ Details:
 
   + Parameters for iApp creation:
 
-       service - Indicates that on iApp instantiation the configuration will be contained in it's own iApp folder (most common case).
+       service - This is the most typical option. The configuration will be contained in it's own iApp folder in the partition where the iApp is instantiated.
        service-disable-strict-updates - Like "service" but allows the iApp generated configuration to be modified from outside the iApp.
-       common - Indicates that on iApp instantiation the configuration will be placed in the /Common folder.
+
+       common - The configuration will be placed in the /Common partition without an iApp folder.
        common-disable-strict-updates - Like "common" but allows the iApp generated configuration to be modified from outside the iApp.
+
+       nofolder - The configuration will be placed in the partition where the iApp is created without an iApp folder.
+       nofolder-disable-strict-updates - Like "nofolder" but allows the iApp generated configuration to be modified from outside the iApp.
+
+       Note that "nofolder" should have the same behaviour as the "common" when the iApp is instantiated in the /Common partition.
+
        system - Indicates that on iApp instantiation the configuration will be contained in the / folder.
 
   + Parameters for HEAT template creation:

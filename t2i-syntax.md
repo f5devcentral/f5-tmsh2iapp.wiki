@@ -193,6 +193,49 @@ pem policy customfiltering {
 
 Likewise for other multi-value parameters when using this type of parameter just specify the URL categories items as a space separated list.
 
+## Multi-value parameter: __local__ variables for per BIG-IP parameters 
+
+This type of variables are intended to be used for parameters that require values specific for each BIG-IP in a cluster which are part of the base config and thus they are not sync'ed when config-sync is performed.
+
+The most typical example is using it for Non-Floating self-IPs but this can be useful for others like SNMP location.
+
+The syntax is very similar to regular variables but adding the __local prefix. An example follows:
+
+```
+@label(__local__self_vxlan__): IP address with prefix of the self interface connected to the VxLAN
+net self self-vxlan-__vxlanid__ {
+    address __local__self_vxlan__
+    traffic-group /Common/traffic-group-local-only
+    vlan vxlan-__vxlanid__
+}
+```
+
+When there is a __local__ variable defined in a .t2i file the tmsh2iapp tool automatically generates an additional iApp parameter to indicate the BIG-IPs host names where the values are going to be applied following the same order. This automatic variable is called local__bigip_names.
+
+Following the above example if we apply the next values (ie: in the GUI):
+
+```
+local__bigip_names: bigip1 bigip2
+local__self_vxlan: 1.2.3.4/24 1.2.3.5/24
+```
+Then bigip1 will apply the value 1.2.3.4/24 and bigip2 will apply the value 1.2.3.5/24.
+
+Note that the names of the BIG-IP's are matched with the beginning of the BIG-IP's FQDN's. It is not necessary to specify the full name, it can be "bigip1.subdomain1 bigip1.subdomain2" or just "bigip1 bigip2" as shown in the example.
+
+The values stored in the variables are defined as TCL lists, ie you can use the following formats when assigning the values for the different BIG-IPs.
+
+```
+Exemple 1: value1 value2 value3 value4
+Example 2: {value1} {value2} {value3} {value4}
+Example 3: {some multi value1} {} {another multi value3} {and yet one more multi value4}
+```
+
+In other words, the two benefits of defining them as TCL lists allow:
+* multi-word values
+* empty values are possible too
+
+See also the provided example in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Sample-t2i-files) which also includes an screenshot.
+
 # Attributes
 
 Attributes are different to parameters in that they cannot be assigned a value when the iApp is instantiated. Some attributes are completely optional (ie: labels) and some might be necessary depending on the desired iApp functionality.
@@ -204,7 +247,7 @@ Most attributes are specified at the top of the .t2i file and have following gen
 @attribute_type(<attribute name>): <attribute value of the attribute>
 ```
 
-Additionally there is a `@service_folder` attribute that is used to specify iApp's folder when referencing iApp's configuration elements. This attribute it is not used at the top of the t2i file but thorough all the TMSH config. 
+Additionally there two attributes named `@service_folder` and `@partition` which are used to allow referencing iApp's configuration elements. These attributes are not used at the top of the t2i file but thorough all the TMSH config. See next subsections for more details.
 
 ## Attributes for enhancing the UI of the iApp
 
@@ -330,7 +373,7 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 @iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
 ```
 
-## Attributes for specifying iApp's folder with `@service_folder`
+## Within-config attributes - specifying iApp's folder with `@service_folder`
 
 Normally when an iApp creates configuration objects these are created in the iApp's own folder [*]. Depending on tmsh's syntax of the object when using references to these we need to specify iApp's folder. 
 
@@ -375,8 +418,22 @@ This example can be downloaded in full from tmsh2iapp example [auto-threshold an
 
 [*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/tmsh2iapp-command-line).
 
- 
+## Within-config attributes - specifying iApp's partition with `@partition`
 
- 
+It has been found that when creating iApps with the `nofolder` option Self-IPs are created in /Common regardless in which partition the iApp is instantiated.
 
+Let's suppose that we want to create an iApp with the nofolder option, ie: `tmsh2iapp.pl nofolder self_nofolder.t2i`. In this case you will need to specify the partition otherwise the iApp engine will create the self-IP in the /Common regardless the partition where the iApp has been created. To overcome this behavior use the `@partition` attribute as follows:
+
+```
+@label(__self_ip_prefix__): IP prefix of the test self-ip
+
+net self @partition/test {
+    address __self_ip_prefix__
+    allow-service all
+    traffic-group traffic-group-local-only
+    vlan provider
+}
+```
+
+Note that this attribute can be used anywhere within the `.t2i` file, just like `@service_folder`.
 

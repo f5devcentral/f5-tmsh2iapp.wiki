@@ -2,9 +2,6 @@
 @label(__allowed_categories__): URL filter allowed categories
 @label(__blocked_categories__): URL filter blocked categories
 @label(__confirmed_categories__): URL filter user confirmed categories
-@json(list): __allowed_categories__
-@json(list): __blocked_categories__
-@json(list): __confirmed_categories__
 
 apm log-setting custom-log-setting {
     access {

@@ -29,6 +29,8 @@ Download [apm-policy.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5
 
 To use this example just type `tmsh2iapp.pl service apm-policy.t2i`
 
+![Screenshot](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/apm_policy_for_swg.png)
+
 # A SNAT with variable number of origins and SNATpool members
 
 Download [snat.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/snat.t2i)

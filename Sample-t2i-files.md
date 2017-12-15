@@ -25,9 +25,10 @@ To use this example just type `tmsh2iapp.pl service ltm_policy.t2i`
 
 # An complete APM policy with per-session and per-request policies suitable for use with Secure Web Gateway
 
-Download [apm-policy.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/apm-policy.t2i)
+Download [![APM policy for Secure Web Gateway screenshot](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/apm_policy_for_swg.png)-policy.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/apm-policy.t2i)
 
 To use this example just type `tmsh2iapp.pl service apm-policy.t2i`
+
 
 # A SNAT with variable number of origins and SNATpool members
 

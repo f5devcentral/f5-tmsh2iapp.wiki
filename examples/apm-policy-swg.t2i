@@ -1,0 +1,474 @@
+@label(__pm__syslog_pool__): APM policy syslog pool members
+@label(__allowed_categories__): URL filter allowed categories
+@label(__blocked_categories__): URL filter blocked categories
+@label(__confirmed_categories__): URL filter user confirmed categories
+@json(list): __allowed_categories__
+@json(list): __blocked_categories__
+@json(list): __confirmed_categories__
+
+apm log-setting custom-log-setting {
+    access {
+        general-log {
+            publisher @partition/@service_folder/custom-logging-publisher
+        }
+    }
+    description "Default log setting for all APM messages."
+    url-filters {
+        urlf {
+            filter {
+                log-allowed-url true
+            }
+            publisher @partition/@service_folder/custom-logging-publisher
+        }
+    }
+}
+apm url-filter custom-url-filter-1 {
+    allowed-categories { __allowed_categories__ }
+    blocked-categories { __blocked_categories__ }
+    confirmed-categories { __confirmed_categories__ }
+}
+
+apm policy access-policy custom-request-profile-1 {
+    default-ending @partition/@service_folder/custom-request-profile-1_end_reject
+    items {
+        @partition/@service_folder/custom-request-profile-1_end_allow { }
+        @partition/@service_folder/custom-request-profile-1_end_reject { }
+        @partition/@service_folder/custom-request-profile-1_ent { }
+        @partition/@service_folder/custom-request-profile-1_mac_swg_forward_proxy_typical_use_case_1 { }
+    }
+    macros { @partition/@service_folder/swg_forward_proxy_typical_use_case_1 }
+    start-item @partition/@service_folder/custom-request-profile-1_ent
+    type per-rq-policy
+}
+apm policy access-policy custom-session-profile-1 {
+    default-ending @partition/@service_folder/custom-session-profile-1_end_deny
+    items {
+        @partition/@service_folder/custom-session-profile-1_end_allow { }
+        @partition/@service_folder/custom-session-profile-1_end_deny { }
+        @partition/@service_folder/custom-session-profile-1_ent { }
+    }
+    start-item @partition/@service_folder/custom-session-profile-1_ent
+}
+apm policy access-policy swg_forward_proxy_typical_use_case_1 {
+    caption "SWG Forward Proxy Typical Use Case"
+    default-ending @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow
+    items {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup {
+            priority 4
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_1 {
+            priority 1
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_2 {
+            priority 5
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_protocol_lookup { }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_response_analytics {
+            priority 2
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_response_analytics_1 {
+            priority 3
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_ssl_bypass_set {
+            priority 6
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_ssl_intercept_set {
+            priority 11
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_url_filter_lookup {
+            priority 8
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_1 {
+            priority 12
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ent {
+            priority 10
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow {
+            priority 7
+        }
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_reject {
+            priority 9
+        }
+    }
+    start-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ent
+    type per-rq-policy-macro
+}
+apm policy customization-group custom-session-profile-1_end_deny_ag {
+    type logout
+}
+apm policy customization-group custom-session-profile-1_eps {
+    type eps
+}
+apm policy customization-group custom-session-profile-1_errormap {
+    type errormap
+}
+apm policy customization-group custom-session-profile-1_frameworkinstallation {
+    type framework-installation
+}
+apm policy customization-group custom-session-profile-1_general_ui {
+    type general-ui
+}
+apm policy customization-group custom-session-profile-1_logout {
+    type logout
+}
+apm policy policy-item custom-request-profile-1_end_allow {
+    agents {
+        @partition/@service_folder/custom-request-profile-1_end_allow_ag {
+            type ending-allow
+        }
+    }
+    caption Allow
+    color 1
+    item-type ending
+}
+apm policy policy-item custom-request-profile-1_end_reject {
+    agents {
+        @partition/@service_folder/custom-request-profile-1_end_reject_ag {
+            type ending-reject
+        }
+    }
+    caption Reject
+    color 2
+    item-type ending
+}
+apm policy policy-item custom-request-profile-1_ent {
+    caption Start
+    color 1
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/custom-request-profile-1_mac_swg_forward_proxy_typical_use_case_1
+        }
+    }
+}
+apm policy policy-item custom-request-profile-1_mac_swg_forward_proxy_typical_use_case_1 {
+    caption "SWG Forward Proxy Typical Use Case"
+    color 1
+    item-type macro-call
+    macro @partition/@service_folder/swg_forward_proxy_typical_use_case_1
+    rules {
+        {
+            caption Allow
+            next-item @partition/@service_folder/custom-request-profile-1_end_allow
+        }
+        {
+            caption Reject
+            next-item @partition/@service_folder/custom-request-profile-1_end_reject
+        }
+    }
+}
+apm policy policy-item custom-session-profile-1_end_allow {
+    agents {
+        @partition/@service_folder/custom-session-profile-1_end_allow_ag {
+            type ending-allow
+        }
+    }
+    caption Allow
+    color 1
+    item-type ending
+}
+apm policy policy-item custom-session-profile-1_end_deny {
+    agents {
+        @partition/@service_folder/custom-session-profile-1_end_deny_ag {
+            type ending-deny
+        }
+    }
+    caption Deny
+    color 2
+    item-type ending
+}
+apm policy policy-item custom-session-profile-1_ent {
+    caption Start
+    color 1
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/custom-session-profile-1_end_allow
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_category_lookup {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_ag {
+            type category-lookup
+        }
+    }
+    caption "SNI Category Lookup"
+    color 1
+    item-type action
+    rules {
+        {
+            caption Finance
+            expression "expr { [mcget {perflow.category_lookup.result.categories}] contains \"| 68 |\" }"
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_ssl_bypass_set
+        }
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_ssl_intercept_set
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_category_lookup_1 {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_1_ag {
+            type category-lookup
+        }
+    }
+    caption "Category lookup"
+    color 1
+    item-type action
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_response_analytics
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_category_lookup_2 {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_2_ag {
+            type category-lookup
+        }
+    }
+    caption "Category Lookup"
+    color 1
+    item-type action
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_response_analytics_1
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_protocol_lookup {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_protocol_lookup_ag {
+            type protocol-lookup
+        }
+    }
+    caption "Protocol Lookup"
+    color 1
+    item-type action
+    rules {
+        {
+            caption HTTPS
+            expression "expr { [mcget {perflow.protocol_lookup.result}] == \"https\" }"
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup
+        }
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_2
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_response_analytics {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_response_analytics_ag {
+            type response-analytics
+        }
+    }
+    caption "Response analytics"
+    color 1
+    item-type action
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_url_filter_lookup
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_response_analytics_1 {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_response_analytics_1_ag {
+            type response-analytics
+        }
+    }
+    caption "Response Analytics"
+    color 1
+    item-type action
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_1
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_ssl_bypass_set {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_ssl_bypass_set_ag {
+            type ssl-bypass-set
+        }
+    }
+    caption "SSL Bypass Set"
+    color 1
+    item-type action
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_ssl_intercept_set {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_ssl_intercept_set_ag {
+            type ssl-bypass-set
+        }
+    }
+    caption "SSL Intercept Set"
+    color 1
+    item-type action
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_category_lookup_1
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_url_filter_lookup {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_ag {
+            type url-filter-lookup
+        }
+    }
+    caption "URL Filter assign"
+    color 1
+    item-type action
+    rules {
+        {
+            caption Allow
+            expression "expr { [mcget {perflow.urlfilter_lookup.result.action}] == 1 }"
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow
+        }
+        {
+            caption Confirm
+            expression "expr { [mcget {perflow.urlfilter_lookup.result.action}] == 3 }"
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow
+        }
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_reject
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_1 {
+    agents {
+        @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_1_ag {
+            type url-filter-lookup
+        }
+    }
+    caption "URL Filter Assign"
+    color 1
+    item-type action
+    rules {
+        {
+            caption Allow
+            expression "expr { [mcget {perflow.urlfilter_lookup.result.action}] == 1 }"
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow
+        }
+        {
+            caption Confirm
+            expression "expr { [mcget {perflow.urlfilter_lookup.result.action}] == 3 }"
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_allow
+        }
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_ter_reject
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_ent {
+    caption In
+    color 1
+    rules {
+        {
+            caption fallback
+            next-item @partition/@service_folder/swg_forward_proxy_typical_use_case_1_act_protocol_lookup
+        }
+    }
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_ter_allow {
+    caption Allow
+    color 1
+    item-type terminal-out
+}
+apm policy policy-item swg_forward_proxy_typical_use_case_1_ter_reject {
+    caption Reject
+    color 2
+    item-type terminal-out
+}
+apm policy agent category-lookup swg_forward_proxy_typical_use_case_1_act_category_lookup_1_ag {
+    input http-uri
+}
+apm policy agent category-lookup swg_forward_proxy_typical_use_case_1_act_category_lookup_2_ag {
+    input http-uri
+}
+apm policy agent category-lookup swg_forward_proxy_typical_use_case_1_act_category_lookup_ag { }
+apm policy agent ending-allow @partition/@service_folder/custom-request-profile-1_end_allow_ag { }
+apm policy agent ending-allow @partition/@service_folder/custom-session-profile-1_end_allow_ag { }
+apm policy agent ending-deny @partition/@service_folder/custom-session-profile-1_end_deny_ag {
+    customization-group @partition/@service_folder/custom-session-profile-1_end_deny_ag
+}
+apm policy agent ending-reject custom-request-profile-1_end_reject_ag { }
+apm policy agent protocol-lookup swg_forward_proxy_typical_use_case_1_act_protocol_lookup_ag { }
+apm policy agent response-analytics swg_forward_proxy_typical_use_case_1_act_response_analytics_1_ag { }
+apm policy agent response-analytics swg_forward_proxy_typical_use_case_1_act_response_analytics_ag { }
+apm policy agent ssl-bypass-set swg_forward_proxy_typical_use_case_1_act_ssl_bypass_set_ag { }
+apm policy agent ssl-bypass-set swg_forward_proxy_typical_use_case_1_act_ssl_intercept_set_ag {
+    action intercept
+}
+apm policy agent url-filter-lookup swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_1_ag {
+    filter-name @partition/@service_folder/custom-url-filter-1
+}
+apm policy agent url-filter-lookup swg_forward_proxy_typical_use_case_1_act_url_filter_lookup_ag {
+    filter-name @partition/@service_folder/custom-url-filter-1
+}
+apm profile access custom-session-profile-1 {
+    accept-languages { en }
+    access-policy @partition/@service_folder/custom-session-profile-1
+    customization-group @partition/@service_folder/custom-session-profile-1_logout
+    default-language en
+    domain-mode single-domain
+    eps-group @partition/@service_folder/custom-session-profile-1_eps
+    errormap-group @partition/@service_folder/custom-session-profile-1_errormap
+    framework-installation-group @partition/@service_folder/custom-session-profile-1_frameworkinstallation
+    general-ui-group @partition/@service_folder/custom-session-profile-1_general_ui
+    log-settings {
+        @partition/@service_folder/custom-log-setting
+    }
+    logout-uri-include none
+    modified-since-last-policy-sync true
+    ntlm-auth-name none
+    primary-auth-service none
+    scope global
+    type swg-transparent
+    user-identity-method ip-address
+}
+apm report default-report {
+    report-name sessionReports/sessionSummary
+    user /Common/admin
+}
+
+ltm pool syslog_pool {
+    __pm__syslog_pool__
+    monitor gateway_icmp 
+}
+
+sys log-config publisher custom-logging-publisher {
+    destinations {
+        hi-speed-logging { }
+    }
+}
+
+sys log-config destination remote-high-speed-log hi-speed-logging {
+    pool-name syslog_pool
+    protocol udp
+}
+
+sys log-config publisher custom-logging-publisher {
+    destinations {
+        hi-speed-logging { }
+    }
+}
+

@@ -23,7 +23,7 @@ Download [ltm_policy.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5
 
 To use this example just type `tmsh2iapp.pl service ltm_policy.t2i`
 
-# An complete APM policy with per-session and per-request policies suitable for use with Secure Web Gateway
+# A complete APM policy with per-session and per-request policies suitable for use with Secure Web Gateway
 
 Download [apm-policy-swg.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/apm-policy-swg.t2i)
 

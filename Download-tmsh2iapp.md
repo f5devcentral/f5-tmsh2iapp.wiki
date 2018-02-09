@@ -1,1 +1,0 @@
-[Right-click and select "Save link as..." to download tmsh2iapp](https://raw.githubusercontent.com/f5devcentral/f5-tmsh2iapp/master/tmsh2iapp.pl)

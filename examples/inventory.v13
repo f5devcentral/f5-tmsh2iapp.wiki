@@ -1,0 +1,8 @@
+[bigip]
+192.168.200.30
+[bigip:vars]
+f5_user=admin
+f5_password=swanlabs1
+f5_server_port=443
+f5_validate_certs=false
+

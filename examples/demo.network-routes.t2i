@@ -1,3 +1,4 @@
+@option(iapp-type): service
 @label(__default_gw__): Default gateway
 
 net route default {

@@ -1,0 +1,112 @@
+@option(iapp-type): service
+
+@label(__vs_address__): Address used for the HTTP and HTTPS virtual servers
+@apl(__vs_address__): display "large" validator "IpAddress"
+@label(__pm__apache_servers_for_http__): Apache servers for HTTP
+@label(__pm__apache_servers_for_https__): Apache servers for HTTPS
+@option(default-route-domain): false
+
+ltm pool apache_servers_for_http {
+    __pm__apache_servers_for_http__
+    monitor http 
+}
+
+ltm pool apache_servers_for_https {
+    __pm__apache_servers_for_https__
+    monitor http
+}
+
+ltm rule disable_compression {
+when HTTP_REQUEST {
+	if { [class match [IP::client_addr] equals "local_departments" ] } {
+		COMPRESS::disable
+	}
+}
+}
+
+ltm data-group internal local_departments {
+    records {
+        10.0.1.0/24 {
+            data finance
+        }
+        10.0.2.0/24 {
+            data it
+        }
+        10.0.3.0/24 {
+            data engineering
+        }
+    }
+    type ip
+}
+
+ltm virtual vip_apache {
+    destination __vs_address__:80
+    description "HTTP virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_http
+    profiles {
+        httpcompression { }
+        custom-tcp-lan-optimized {
+            context serverside
+        }
+        custom-tcp-wan-optimized {
+            context clientside
+        }
+        custom-http-frontends { }
+    }
+    rules {
+        disable_compression
+    }
+    translate-address enabled
+    translate-port enabled
+}
+
+ltm virtual vip_apache-ssl {
+    destination __vs_address__:443
+    description "HTTPS virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_https
+    profiles {
+        httpcompression { }
+        custom-tcp-lan-optimized {
+            context serverside
+        }
+        custom-tcp-wan-optimized {
+            context clientside
+        }
+        custom-http-frontends { }
+    }
+    rules {
+        disable_compression
+    }
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+}
+
+ltm profile http custom-http-frontends {
+    defaults-from http
+    enforcement {
+        max-header-count 64
+        max-header-size 32768
+        unknown-method reject
+    }
+    insert-xforwarded-for enabled
+    proxy-type reverse
+    server-agent-name MyCompany.com
+}
+ltm profile tcp custom-tcp-lan-optimized {
+    defaults-from tcp-lan-optimized
+}
+ltm profile tcp custom-tcp-wan-optimized {
+    congestion-control westwood
+    defaults-from tcp-wan-optimized
+    early-retransmit enabled
+    ecn enabled
+    fast-open enabled
+    syn-max-retrans 5
+}

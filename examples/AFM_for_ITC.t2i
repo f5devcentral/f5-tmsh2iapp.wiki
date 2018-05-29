@@ -1,3 +1,5 @@
+@option(iapp-type): nofolder
+
 ltm global-settings general {
     share-single-mac vmw-compat
 }
@@ -131,7 +133,7 @@ security nat source-translation CGNAT-NFV {
         __nat_subnet__ { }
     }
     egress-interfaces {
-        provider-vlan3015
+        external
     }
     egress-interfaces-enabled
     port-block-allocation {

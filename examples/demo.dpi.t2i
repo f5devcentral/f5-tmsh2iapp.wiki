@@ -1,3 +1,5 @@
+@option(iapp-type): service
+
 @label(__urlcat_match__customfiltering_filterurls__): Filtered URL categories (empty means any)
 @label(__filterurls_precedence__): Precedence of filtered URLs
 @apl(__filterurls_precedence__): required display "small"

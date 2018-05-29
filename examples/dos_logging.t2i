@@ -1,3 +1,5 @@
+@option(iapp-type): service
+
 ltm pool dos_syslog_servers {
     __pm__dos_syslog_servers__
     monitor gateway_icmp

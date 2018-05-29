@@ -11,6 +11,7 @@
 @label(__enforcement_tcp_enabledon_vlans__): Enforcement TCP Procotol Listener VLAN name
 @label(__enforcement_udp_snat__): Enforcement UDP Protocol SNAT - none/automap/pool
 @label(__enforcement_udp_enabledon_vlans__): Enforcement UDP Procotol Listener VLAN name
+@option(iapp-type): service
 
 ltm pool outbound_router_pool {
 	__pm__outbound_router_pool__

@@ -1,0 +1,50 @@
+
+- hosts: bigip
+  gather_facts: false
+  max_fail_percentage: 0
+  environment:
+      F5_USER: "{{ f5_user }}"
+      F5_PASSWORD: "{{ f5_password }}"
+      F5_VALIDATE_CERTS: "{{ f5_validate_certs }}"
+      F5_SERVER_PORT: "{{ f5_server_port }}"
+
+  pre_tasks:
+
+    - name: Set BIG-IP host
+      set_fact:
+        bigip: "{{ ansible_host }}"
+
+  roles: 
+#    - afm
+#    - AFM_for_ITC
+#    - ClearPass_NAC_v2
+#    - demo.dos.v1.0.0
+#    - demo.dpi
+#    - demo.firewall.v1.1.1
+#    - demo.network-config
+#    - demo.network-routes
+# dos_auto_threshold depends on logging and it is a system iApp which modifies system objects 
+# which don't have service-name tags so we need two iApps, one to set the config and another to unset the logging config
+#    - dos_logging.deploy
+#    - dos_auto_threshold.deploy
+#    - dos_forwarding_services.deploy
+#    - dos_forwarding_services.undeploy
+#    - dos_auto_threshold.undeploy
+#    - dos_logging.undeploy
+#    - dos_forwarding_services.deploy
+#    - dos_forwarding_services.undeploy
+#    - dynamic_internal_data_group
+    - import_external_dg
+#    - import_ssl
+#    - LTM_for_ITC
+#    - ltm_policy
+#    - snat
+#    - virtual-ilx-workspace // pending, waiting for support case to clarify
+#    - web_frontends
+#    - web_frontends_nolabels
+#    - web_frontends_option_default_route_domain_false
+#    - web_frontends_option_default_route_domain_true // pending but failure not in tmsh2iapp, see https://github.com/F5Networks/f5-ansible/issues/738
+#    - web_frontends_option_default_route_domain_true-fullpath
+#    - web_frontends_simple
+
+

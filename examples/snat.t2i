@@ -1,3 +1,5 @@
+@option(iapp-type): service
+
 ltm snatpool my_snatpool {
     members {
          __snatpool_members__

@@ -1,3 +1,5 @@
+@option(iapp-type): system
+
 security dos device-config dos-device-config {
     dos-device-vector {
         arp-flood {

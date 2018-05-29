@@ -1,9 +1,10 @@
+@option(iapp-type): service
+
 @properties(__data__): type string separator -
 @label(__data__): Name of the external file in the F5 file store
 @import(data-group): __data__
 
 ltm data-group external str_testclass_ext {
     external-file-name __data__
-    type string
 }
 

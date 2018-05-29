@@ -1,3 +1,5 @@
+@option(iapp-type): service
+
 @label(__forwarding_vlans__): VLANs in which the forwarding virtual is listening separated by space 
 @apl(__forwarding_vlans__): required display "xxlarge"
 @label(__allow_advertisement__): Allow advertisement of bad actors for blackhole routing

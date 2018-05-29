@@ -1,3 +1,4 @@
+@option(iapp-type): service
 @label(__inbound_interface__): Subscriber facing interface
 @label(__outbound_interface__): Internet facing interface
 @label(__inbound_prefix__): IP prefix of the subscriber facing self-ip

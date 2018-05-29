@@ -1,0 +1,10 @@
+@option(iapp-type): service
+
+ltm profile fastl4 custom-fastL4 {
+    defaults-from fastL4
+    idle-timeout 60
+    loose-close enabled
+    loose-initialization enabled
+    reset-on-timeout disabled
+}
+

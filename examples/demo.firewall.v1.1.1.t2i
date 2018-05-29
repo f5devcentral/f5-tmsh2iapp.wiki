@@ -1,3 +1,4 @@
+@option(iapp-type): service
 @label(__fw_enforced_staged_policy__): policy status, either fw-enforced-policy or fw-staged-policy
 @apl(__fw_enforced_staged_policy__): default "fw-enforced-policy" display "xxlarge" 
 @label(__forwarding_vlans__): VLANs where this Firewall service is listening
@@ -64,7 +65,7 @@ security firewall policy demo_policy {
                     internal_prefixes
                 }
                 vlans {
-                    network-config.app/int
+                    internal
                 }
             }
         }
@@ -86,7 +87,7 @@ security firewall policy demo_policy {
                     vpn_prefixes
                 }
                 vlans {
-                    network-config.app/vpn
+                    vpn
                 }
             }
         }
@@ -108,7 +109,7 @@ security firewall policy demo_policy {
                     external_prefixes
                 }
                 vlans {
-                    network-config.app/ext 
+                    external 
                 }
             }
         }
@@ -125,7 +126,7 @@ security firewall policy demo_policy {
                     smb_servers_prefixes
                 }
                 vlans {
-                    network-config.app/srv 
+                     servers
                 }
             }
         }

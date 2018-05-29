@@ -1,3 +1,5 @@
+@option(iapp-type): service
+
 ltm eviction-policy custom-eviction-policy {
     slow-flow {
         enabled true
@@ -54,7 +56,6 @@ ltm profile fastl4 custom-fastL4 {
     loose-close enabled
     loose-initialization enabled
     reset-on-timeout disabled
-    software-syn-cookie enabled
 }
 
 ltm profile udp custom-udp {

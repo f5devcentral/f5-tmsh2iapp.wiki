@@ -1,0 +1,78 @@
+@option(iapp-type): service
+
+@label(__vs_addr__): VIP address
+@label(__vs_port__): VIP port
+@label(__prefix__): Prefix name used for all objects created
+@label(__workspace__): ILX workspace
+@import(ilx-workspace): __workspace__ 
+
+ilx plugin helloworld {
+    from-workspace __workspace__
+}
+
+ltm profile one-connect custom-oneconnect {
+    defaults-from oneconnect
+    idle-timeout-override 30
+    limit-type idle
+    source-mask 255.255.255.255
+}
+
+ltm policy custom-policy {
+    requires { http }
+    rules {
+        google {
+            actions {
+                0 {
+                    http-reply
+                    redirect
+                    location "http://www.google.com"
+                }
+            }
+            ordinal 1
+        }
+        log-message {
+            actions {
+                0 {
+                    log
+                    write
+                    facility local0
+                    message "LTM policy has been hit"
+                    priority info
+                }
+            }
+        }
+    }
+    strategy first-match
+}
+
+ltm virtual virtual-ilx {
+    destination __vs_addr__:__vs_port__
+    ip-protocol tcp
+    mask 255.255.255.255
+    policies {
+        custom-policy { }
+    }
+    profiles {
+        custom-oneconnect { }
+        http { }
+        tcp-lan-optimized {
+            context serverside
+        }
+        tcp-wan-optimized {
+            context clientside
+        }
+    }
+    rules {
+        @partition/@service_folder/helloworld
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+    vlans {
+    }
+    vlans-disabled
+}
+

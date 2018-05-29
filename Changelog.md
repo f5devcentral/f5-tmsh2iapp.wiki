@@ -4,9 +4,40 @@ This page contains a changelog of features, for a detailed list of changes in th
 Jul 31, 2017 - Initial release in github.com
 
 Sep 28, 2017 - Introduction of __local__ variables and incorporated two fixes.
-               Specially remarkable is the one that sometimes produced different iApps from a given .t2i. 
-               Existing iApps that have been already generated and work fine don't need to be re-generated.
+               Specially remarkable is the one that sometimes produced different iApps
+               from a given .t2i. Existing iApps that have been already generated and 
+               work fine don't need to be re-generated.
 
-Oct 13, 2017 - Implemented "nofolder" and "nofolder-disable-strict-updates" options
-               Implemented @partition variable for some corner cases of iApps created with "nofolder" options
+Oct 13, 2017 - Implemented "nofolder" and "nofolder-disable-strict-updates" options.
+               Implemented @partition variable for some corner cases of iApps created 
+               with "nofolder" options.
+
+May 29, 2018 - tmsh2iapp now detects partition's default route domain defining a @defaultrd 
+               attribute which can be used in the .t2i file. This is used internally to 
+               improve auto-creation of nodes by way of pool members within partitions that
+               have non-default (non-zero) route domain (Colin Stubbs). Just in case, it is 
+               possible to disable the new behaviour using 
+
+                          @option(default-route-domain): "false".
+
+               Also, now it is possible to use @option(iapp-type) in the .t2i file to specify 
+               the type of iApp type that should be generated (ie: service, nofolder, 
+               the -disable-strict-updates variations and system). This way an iApp of any type 
+               can be generated using: tmsh2iapp auto <file.t2i>               
+
+               FIX: LTM policies are now implemented with "add" instead of "replace-all-with" 
+                    allowing re-configuration without eliminating rules added by other iApps. 
+                    It is unlikely users have found this issue in practice.
+
+               FIX: Sometimes the path used to create objects was not correct. It is more likely
+                    to have found this issue.
+
+
+               
+               
+                
+               
+               
+                
+               
 ```

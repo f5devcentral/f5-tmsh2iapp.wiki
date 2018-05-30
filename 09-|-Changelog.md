@@ -29,7 +29,7 @@ May 29, 2018 - tmsh2iapp now detects partition's default route domain defining a
                     allowing re-configuration without eliminating rules added by other iApps. 
                     It is unlikely users have found this issue in practice.
 
-               FIX: Sometimes the path used to create objects was not correct. 
+               FIX: When using LTM policies sometimes the path used to create objects was not correct. 
 
 
                

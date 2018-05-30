@@ -35,7 +35,7 @@ To use this example just type `tmsh2iapp.pl service apm-policy-swg.t2i`
 
 Download [ltm_asm_policy_imported.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/ltm_asm_policy_imported.t2i)
 
-To use this example just type `tmsh2iapp.pl service apm-policy-swg.t2i`
+To use this example just type `tmsh2iapp.pl auto ltm_asm_policy_imported.t2i`
 
 ![Screenshot](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/ltm_asm_policy_imported.png)
 

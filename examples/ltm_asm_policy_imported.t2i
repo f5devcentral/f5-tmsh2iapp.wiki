@@ -1,0 +1,52 @@
+@option(iapp-type): service-disable-strict-updates
+@import(asm-policy): __my_asm_policy__
+@label(__my_asm_policy__): ASM policy
+@label(__pm__virtual_asm__): Pool for ASM virtual
+@label(__virtual_address__): IP address of VIP
+@label(__virtual_port__): Port of VIP
+
+asm policy __my_asm_policy__ {
+}
+
+ltm policy ltmpolicy_imported {
+    controls { asm }
+    requires { http }
+    rules {
+        default {
+            actions {
+                1 {
+                    asm
+                    enable
+                    policy __my_asm_policy__ 
+                }
+            }
+            ordinal 1
+        }
+    }
+    strategy first-match
+}
+ltm pool virtual_asm {
+    __pm__virtual_asm__
+    monitor http 
+}
+ltm virtual virtual_asm {
+    destination __virtual_address__:__virtual_port__
+    ip-protocol tcp
+    mask 255.255.255.255
+    policies {
+	ltmpolicy_imported { }
+    }
+    pool virtual_asm
+    profiles {
+        http { }
+        tcp { }
+        websecurity { }
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+}
+

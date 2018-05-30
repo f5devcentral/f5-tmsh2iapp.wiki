@@ -416,7 +416,7 @@ ltm virtual forwarding-firewall {
 
 This example can be downloaded in full from tmsh2iapp example [auto-threshold anti-DoS AFM configuration in a single iApp](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.dos.v1.0.0.t2i)
 
-[*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/tmsh2iapp-command-line).
+[*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/06-%7C-tmsh2iapp-command-line).
 
 ## Within-config attributes - specifying iApp's partition with `@partition`
 

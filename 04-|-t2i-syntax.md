@@ -133,7 +133,7 @@ Likewise pool members for using this type of parameter just specify the data rec
 
 Unlike pool members there are no common or per data record element properties.
 
-**Note: there is a known issue when using this feature which is not tmsh2iapp specific. See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations) for more details**
+**Note: there is a known issue when using this feature which is not tmsh2iapp specific. See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/07-%7C-Known-limitations) for more details**
 
 ## Multi-value parameter: AFM Firewall address list
 

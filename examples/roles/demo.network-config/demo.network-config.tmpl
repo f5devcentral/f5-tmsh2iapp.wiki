@@ -1,0 +1,104 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template demo.network-config {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+
+
+
+
+                set cfg { 
+net vlan service-chain-01 {
+    cmp-hash src-ip
+    interfaces {
+        __inbound_interface__ { }
+    }
+    mtu __mtu__
+}
+net vlan service-chain-01-ext {
+    cmp-hash dst-ip
+    interfaces {
+        __outbound_interface__ { }
+    }
+    mtu __mtu__
+}
+
+net self service-chain-01 {
+    address __inbound_address__ 
+    vlan @service_folder/service-chain-01 
+}
+net self service-chain-01-ext-subnet {
+    address __outbound_address__ 
+    vlan @service_folder/service-chain-01-ext
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __inbound_address__ {${::var__inbound_address}} __inbound_interface__ {${::var__inbound_interface}} __mtu__ {${::var__mtu}} __outbound_address__ {${::var__outbound_address}} __outbound_interface__ {${::var__outbound_interface}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/demo.network-config.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/demo.network-config.cfg
+
+
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string inbound_address display "xxlarge"
+                        string inbound_interface display "xxlarge"
+                        string mtu display "xxlarge"
+                        string outbound_address display "xxlarge"
+                        string outbound_interface display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.inbound_address "__var__inbound_address__"
+                        var.inbound_interface "Subscriber facing interface"
+                        var.mtu "MTU for all VLANs"
+                        var.outbound_address "__var__outbound_address__"
+                        var.outbound_interface "Internet facing interface"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

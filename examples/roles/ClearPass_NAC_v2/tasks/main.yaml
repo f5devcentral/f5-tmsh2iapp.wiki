@@ -1,0 +1,84 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file ClearPass_NAC_v2.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'ClearPass_NAC_v2.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp ClearPass_NAC_v2
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-ClearPass_NAC_v2"
+    template: ClearPass_NAC_v2
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__api_enabledon_vlans"
+           value: "external"
+         - name: "var__api_entry_lifetime"
+           value: "3600"
+         - name: "var__api_entry_timeout"
+           value: "4800"
+         - name: "var__api_ipaddr"
+           value: "1.255.255.1"
+         - name: "var__api_irule_debugging"
+           value: "1"
+         - name: "var__enforcement_ip_enabledon_vlans"
+           value: "external"
+         - name: "var__enforcement_ip_snat"
+           value: '"none"'
+         - name: "var__enforcement_irule_debugging"
+           value: "1"
+         - name: "var__enforcement_tcp_enabledon_vlans"
+           value: "external"
+         - name: "var__enforcement_tcp_snat"
+           value: '"none"'
+         - name: "var__enforcement_udp_enabledon_vlans"
+           value: "external"
+         - name: "var__enforcement_udp_snat"
+           value: '"none"'
+         - name: "pm__outbound_router_pool"
+           value: "1.1.1.1:80"
+         - name: "pm__outbound_router_pool_properties"
+           value: ""
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp ClearPass_NAC_v2
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-ClearPass_NAC_v2"
+    template: ClearPass_NAC_v2
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file ClearPass_NAC_v2.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'ClearPass_NAC_v2.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

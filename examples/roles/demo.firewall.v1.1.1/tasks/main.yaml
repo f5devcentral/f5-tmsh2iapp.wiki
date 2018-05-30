@@ -1,0 +1,68 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file demo.firewall.v1.1.1.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'demo.firewall.v1.1.1.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp demo.firewall.v1.1.1
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-demo.firewall.v1.1.1"
+    template: demo.firewall.v1.1.1
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__forwarding_vlans"
+           value: "external"
+         - name: "var__fw_enforced_staged_policy"
+           value: "fw-enforced-policy"
+         - name: "fwal__external_prefixes"
+           value: "10.0.1.0/24 10.0.2.0/24"
+         - name: "fwal__internal_prefixes"
+           value: "10.0.2.0/24"
+         - name: "fwal__smb_servers_prefixes"
+           value: "10.0.3.0/24"
+         - name: "fwal__vpn_prefixes"
+           value: "10.0.4.0/24"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp demo.firewall.v1.1.1
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-demo.firewall.v1.1.1"
+    template: demo.firewall.v1.1.1
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file demo.firewall.v1.1.1.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'demo.firewall.v1.1.1.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

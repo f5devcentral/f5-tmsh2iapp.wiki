@@ -1,0 +1,71 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file dynamic_internal_data_group.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dynamic_internal_data_group.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+# We initially have to initialize the data-group to be empty due to bug ID373568
+
+- name: Deploy the iApp dynamic_internal_data_group
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dynamic_internal_data_group"
+    template: dynamic_internal_data_group
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp dynamic_internal_data_group
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dynamic_internal_data_group"
+    template: dynamic_internal_data_group
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "dr__url_filtering"
+           value: "www.google.com www.facebook.com"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp dynamic_internal_data_group
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dynamic_internal_data_group"
+    template: dynamic_internal_data_group
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file dynamic_internal_data_group.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dynamic_internal_data_group.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

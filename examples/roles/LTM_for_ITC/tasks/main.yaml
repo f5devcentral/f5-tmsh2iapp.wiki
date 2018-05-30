@@ -1,0 +1,58 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file LTM_for_ITC.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'LTM_for_ITC.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp LTM_for_ITC
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-LTM_for_ITC"
+    template: LTM_for_ITC
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "pm__pool_AFM"
+           value: "1.1.1.1:0"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp LTM_for_ITC
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-LTM_for_ITC"
+    template: LTM_for_ITC
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file LTM_for_ITC.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'LTM_for_ITC.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

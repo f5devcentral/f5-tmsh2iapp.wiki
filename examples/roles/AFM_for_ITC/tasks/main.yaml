@@ -1,0 +1,58 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file AFM_for_ITC.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'AFM_for_ITC.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp AFM_for_ITC
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-AFM_for_ITC"
+    template: AFM_for_ITC
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__nat_subnet"
+           value: "10.255.255.0/24"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp AFM_for_ITC
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-AFM_for_ITC"
+    template: AFM_for_ITC
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file AFM_for_ITC.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'AFM_for_ITC.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

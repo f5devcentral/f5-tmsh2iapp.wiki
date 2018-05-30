@@ -1,0 +1,84 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template afm {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type system is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+                tmsh::cd "/"
+
+
+
+                set cfg { 
+security dos device-config dos-device-config {
+    dos-device-vector {
+        arp-flood {
+            auto-threshold enabled
+            ceiling __ceiling__ 
+            floor __floor__ 
+        }
+    }
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __ceiling__ {${::var__ceiling}} __floor__ {${::var__floor}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/afm.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/afm.cfg
+
+
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string ceiling display "xxlarge"
+                        string floor display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.ceiling "__var__ceiling__"
+                        var.floor "__var__floor__"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

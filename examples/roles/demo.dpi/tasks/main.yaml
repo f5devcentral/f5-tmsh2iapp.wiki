@@ -1,0 +1,66 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file demo.dpi.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'demo.dpi.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp demo.dpi
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-demo.dpi"
+    template: demo.dpi
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+            - name: "var__access_link_bw"
+              value: "10000000"
+            - name: "var__filterurls_precedence"
+              value: "5"
+            - name: "var__url_captive_portal"
+              value: "https://www.my-captive-portal.com"
+            - name: "pm__nexthop"
+              value: "10.11.2.11:0"
+            - name: "urlcat_match__customfiltering_filterurls"
+              value: "Shopping"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp demo.dpi
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-demo.dpi"
+    template: demo.dpi
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file demo.dpi.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'demo.dpi.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

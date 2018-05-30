@@ -1,0 +1,63 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file virtual-ilx-workspace.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'virtual-ilx-workspace.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp virtual-ilx-workspace
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-virtual-ilx-workspace"
+    template: virtual-ilx-workspace
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__vs_addr"
+           value: "1.1.1.1"
+         - name: "var__vs_port"
+           value: "80"
+         - name: "var__workspace"
+           value: "{{ var__workspace }}"
+         - name: "var__workspace_import"
+           value: "{{ var__workspace_import }}"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp virtual-ilx-workspace
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-virtual-ilx-workspace"
+    template: virtual-ilx-workspace
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file virtual-ilx-workspace.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'virtual-ilx-workspace.tmpl') }}"
+    force: true
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

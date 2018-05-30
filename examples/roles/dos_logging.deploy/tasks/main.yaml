@@ -1,0 +1,27 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file dos_logging.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dos_logging.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+
+- name: Deploy the iApp dos_logging
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dos_logging"
+    template: dos_logging
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "pm__dos_syslog_servers"
+           value: "1.1.1.1:514"
+

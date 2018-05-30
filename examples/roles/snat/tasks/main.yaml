@@ -1,0 +1,60 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file snat.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'snat.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp snat
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-snat"
+    template: snat
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__snat_origins"
+           value: "0.0.0.0/0"
+         - name: "var__snatpool_members"
+           value: "1.1.1.1 1.1.1.2 1.1.1.3"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp snat
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-snat"
+    template: snat
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file snat.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'snat.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

@@ -10,13 +10,13 @@ for i in $@ ; do
 
 	if ! [ -r roles/$iapp/tasks/main.yaml ]; then
 
-	        ./tmsh2iapp.pl ansible-role $i || exit $?
+	        tmsh2iapp.pl ansible-role $i || exit $?
 
 	fi
 
 	# echo "roles/$iapp/tasks/main.yaml"
 	
-	./tmsh2iapp.pl auto $i || exit $?
+	tmsh2iapp.pl auto $i || exit $?
 
 	cp $iapp.tmpl roles/$iapp
 

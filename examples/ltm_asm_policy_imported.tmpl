@@ -1,0 +1,199 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template ltm_asm_policy_imported {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180530.1"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service-disable-strict-updates is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+# Modified from appsvcs_integration_v2.0.tmpl
+
+# Print a timestamped debug message to /var/tmp/scriptd.out
+# Input: headers = TCL list of headers for the log message
+#        msg = The message to log
+#        level = Integer indicated the log level for this message
+proc debug { headers msg level } {
+    set systemTime [clock seconds]
+    set brackets ""
+    if { [llength $headers] > 0 } {
+      set brackets [format "\[%s\]" [join $headers "\]\["]]
+    }
+    set pre [format "\[%s %s\]\[%s\]%s" [clock format $systemTime -format %D] [clock format $systemTime -format %H:%M:%S] $::tmsh::app_name.app $brackets]
+    puts [format "%s %s" $pre [string map [list "
+" "
+$pre " ] $msg]]
+}
+
+
+# Modified from appsvcs_integration_v2.0.tmpl to support local files as well
+
+# Run the cURL command and save the URL to a file.  Throws a hard error if cURL
+# exits uncleanly
+# Input: string url = URL to fetch
+#        string filename = filename to save output to
+#        int error_exit = 1 => throw hard error on non 200 response code
+#                         >1 => ignore error and return response code
+proc curl_save_file { url filename {error_exit 1}} {
+  debug [list curl_save_file start] "url=$url filename=$filename error_exit=$error_exit" 9
+  set status [catch {
+    exec curl --connect-timeout 5 -k -s -w 'RESPCODE=%{response_code}' -o $filename $url
+  } message]
+
+  debug [list curl_save_file done] "status=$status message=$message" 9
+
+  if { $status != 0 } {
+    if { $error_exit == 1} {
+      error "Error occured while trying to retrieve $url (status $status): $message"
+    } else {
+        return 0
+    }
+  }
+
+  return 1
+}
+
+
+
+
+                curl_save_file ${::var__my_asm_policy_import} /var/tmp/${::var__my_asm_policy}.xml
+                tmsh::load asm policy ${::var__my_asm_policy} file /var/tmp/${::var__my_asm_policy}.xml overwrite
+                tmsh::modify asm policy ${::var__my_asm_policy} active
+
+
+                set cfg { 
+asm policy __my_asm_policy__ {
+}
+
+ }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __my_asm_policy__ {${::var__my_asm_policy}} __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__virtual_asm__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/ltm_asm_policy_imported.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/ltm_asm_policy_imported.cfg
+
+                set policy [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __my_asm_policy__ {${::var__my_asm_policy}} __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " {ltm policy ltmpolicy_imported legacy  controls add { asm } requires add { http } rules add { default { actions add { 1 { asm enable policy __my_asm_policy__ } } ordinal 1 } } strategy first-match}]
+                puts "$policy"
+                tmsh::create $policy
+
+
+                set cfg { 
+ltm pool virtual_asm {
+    __pm__virtual_asm__
+    monitor http 
+}
+ltm virtual virtual_asm {
+    destination __virtual_address__:__virtual_port__
+    ip-protocol tcp
+    mask 255.255.255.255
+    policies {
+	ltmpolicy_imported { }
+    }
+    pool virtual_asm
+    profiles {
+        http { }
+        tcp { }
+        websecurity { }
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __my_asm_policy__ {${::var__my_asm_policy}} __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__virtual_asm__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/ltm_asm_policy_imported.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/ltm_asm_policy_imported.cfg
+
+
+                if {([info exists {::pm__virtual_asm}]) && ([string length ${::pm__virtual_asm}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__virtual_asm}] == -1)} {
+                      set cmd "tmsh::modify ltm pool virtual_asm { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__virtual_asm}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool virtual_asm { members replace-all-with { ${::pm__virtual_asm} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__virtual_asm_properties}]) && ([string length ${::pm__virtual_asm_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool virtual_asm { members modify { all { ${::pm__virtual_asm_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+set cmd "tmsh::modify sys application service $tmsh::app_name strict-updates disabled"
+                   puts "$cmd"
+                   eval $cmd
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180530.1"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string my_asm_policy display "xxlarge"
+                        string my_asm_policy_import display "xxlarge"
+                        string virtual_address display "xxlarge"
+                        string virtual_port display "xxlarge"
+                }
+
+                section pm {
+                        string virtual_asm display "xxlarge"
+                        string virtual_asm_properties display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.my_asm_policy "ASM policy"
+                        var.my_asm_policy_import "URL for ASM policy"
+                        var.virtual_address "IP address of VIP"
+                        var.virtual_port "Port of VIP"
+
+                        pm "Pool members"
+                        pm.virtual_asm "Pool for ASM virtual"
+                        pm.virtual_asm_properties "Properties for Pool for ASM virtual"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

@@ -1,0 +1,58 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file dos_forwarding_services.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dos_forwarding_services.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp dos_forwarding_services
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "{{ iapp_service_name }}"
+    template: dos_forwarding_services
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__listener_vlans"
+           value: "{{ var__listener_vlans }}"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp dos_forwarding_services
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "{{ iapp_service_name }}"
+    template: dos_forwarding_services
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file dos_forwarding_services.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dos_forwarding_services.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

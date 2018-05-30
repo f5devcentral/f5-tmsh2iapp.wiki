@@ -1,0 +1,68 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file dos_auto_threshold.undeploy.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dos_auto_threshold.undeploy.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp dos_auto_threshold.undeploy
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dos_auto_threshold"
+    template: dos_auto_threshold.undeploy
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__auto_threshold_sensitivity"
+           value: "35"
+         - name: "var__auto_vector_ceiling"
+           value: "10000"
+         - name: "var__auto_vector_floor"
+           value: "500"
+         - name: "var__manual_detection_threshold_percent"
+           value: "150"
+         - name: "var__manual_detection_threshold_pps"
+           value: "500"
+         - name: "var__manual_rate_limit"
+           value: "10000"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp dos_auto_threshold.undeploy
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dos_auto_threshold"
+    template: dos_auto_threshold.undeploy
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file dos_auto_threshold.undeploy.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dos_auto_threshold.undeploy.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

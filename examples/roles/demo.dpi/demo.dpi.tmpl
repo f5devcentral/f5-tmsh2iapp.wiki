@@ -1,0 +1,266 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template demo.dpi {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+
+
+
+
+                set cfg { 
+
+net bwc policy access_link_emulation {
+    max-rate __access_link_bw__kbps
+}
+
+ltm virtual forwarder_ANY_IP {
+    description "Created by Web Configuration Utility for PEM Listener forwarder"
+    destination 0.0.0.0:any
+    mask any
+    profiles {
+        classification_pem {
+            context clientside
+        }
+        custom_pem_profile {
+            context clientside
+        }
+        ipother { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+}
+ltm virtual forwarder_FAST_L4 {
+    description "Created by Web Configuration Utility for PEM Listener forwarder"
+    destination 0.0.0.0:http
+    disabled
+    ip-protocol tcp
+    mask any
+    profiles {
+        classification_pem {
+            context clientside
+        }
+        fastL4 { }
+        custom_pem_profile {
+            context clientside
+        }
+        http { }
+    }
+    source 0.0.0.0/32
+    translate-address disabled
+    translate-port enabled
+}
+ltm virtual forwarder_HTTP {
+    description "Created by Web Configuration Utility for PEM Listener forwarder"
+    destination 0.0.0.0:http
+    ip-protocol tcp
+    mask any
+    profiles {
+        classification_pem {
+            context clientside
+        }
+        custom_pem_profile {
+            context clientside
+        }
+        http-transparent { }
+        tcp-mobile-optimized { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port enabled
+}
+ltm virtual forwarder_L4_1 {
+    description "Created by Web Configuration Utility for PEM Listener forwarder"
+    destination 0.0.0.0:any
+    ip-protocol tcp
+    mask any
+    profiles {
+        classification_pem {
+            context clientside
+        }
+        custom_pem_profile {
+            context clientside
+        }
+        tcp-mobile-optimized { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+}
+ltm virtual forwarder_L4_2 {
+    description "Created by Web Configuration Utility for PEM Listener forwarder"
+    destination 0.0.0.0:any
+    ip-protocol udp
+    mask any
+    profiles {
+        classification_pem {
+            context clientside
+        }
+        custom_pem_profile {
+            context clientside
+        }
+        udp_decrement_ttl { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+}
+
+ltm pool nexthop {
+    __pm__nexthop__
+    monitor gateway_icmp 
+}
+
+pem forwarding-endpoint forward_nexthop {
+    pool nexthop
+}
+
+pem listener custom_pem_listener {
+    profile-spm custom_pem_profile
+    virtual-servers {
+        forwarder_ANY_IP
+        forwarder_HTTP
+        forwarder_L4_1
+        forwarder_L4_2
+    }
+}
+
+pem policy customfiltering {
+    rules {
+        filterurls {
+            precedence __filterurls_precedence__
+            http-redirect {
+                redirect-url __url_captive_portal__ 
+            }
+            __urlcat_match__customfiltering_filterurls__
+        }
+        forward {
+            flow-info-filters {
+                filter0 { }
+            }
+            qos-rate-pir-downlink @service_folder/access_link_emulation
+            qos-rate-pir-uplink @service_folder/access_link_emulation
+            forwarding {
+                endpoint @service_folder/forward_nexthop
+                fallback-action continue
+                type pool
+            }
+            precedence 10
+        }
+    }
+    transactional enabled
+}
+
+pem profile spm custom_pem_profile {
+    fast-pem disabled
+    fast-vs-name none 
+    unknown-subscriber-policies {
+        customfiltering        
+    }
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __access_link_bw__ {${::var__access_link_bw}} __filterurls_precedence__ {${::var__filterurls_precedence}} __url_captive_portal__ {${::var__url_captive_portal}} __pm__nexthop__ {} __urlcat_match__customfiltering_filterurls__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/demo.dpi.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/demo.dpi.cfg
+
+
+                if {([info exists {::pm__nexthop}]) && ([string length ${::pm__nexthop}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__nexthop}] == -1)} {
+                      set cmd "tmsh::modify ltm pool nexthop { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__nexthop}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool nexthop { members replace-all-with { ${::pm__nexthop} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__nexthop_properties}]) && ([string length ${::pm__nexthop_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool nexthop { members modify { all { ${::pm__nexthop_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+                set urlcats [regexp -all -inline {\S+} ${::urlcat_match__customfiltering_filterurls}]
+                set urlcats [split $urlcats]
+                set i 0
+                foreach cat $urlcats {
+                   set cmd "tmsh::modify pem policy customfiltering rules { modify { filterurls { url-categorization-filters add { url_category$i { url-category $cat operation match } } } } }"
+                   puts "$cmd"
+                   eval $cmd
+                   incr i
+                }
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string access_link_bw display "xxlarge"
+                        string filterurls_precedence required display "small"
+                        string url_captive_portal display "xxlarge"
+                }
+
+                section pm {
+                        string nexthop display "xxlarge"
+                        string nexthop_properties display "xxlarge"
+                }
+
+                section urlcat_match {
+                        string customfiltering_filterurls display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.access_link_bw "Access link bandwidth in kbps (min 1000)"
+                        var.filterurls_precedence "Precedence of filtered URLs"
+                        var.url_captive_portal "URL of the captive portal sent to when the request is filtered "
+
+                        pm "Pool members"
+                        pm.nexthop "Pool member(s) for next hop when request is not filtered"
+                        pm.nexthop_properties "Properties for Pool member(s) for next hop when request is not filtered"
+
+                        urlcat_match "PEM URL match category lists"
+                        urlcat_match.customfiltering_filterurls "Filtered URL categories (empty means any)"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

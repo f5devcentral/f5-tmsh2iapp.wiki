@@ -1,0 +1,84 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file demo.dos.v1.0.0.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'demo.dos.v1.0.0.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp demo.dos.v1.0.0
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-demo.dos.v1.0.0"
+    template: demo.dos.v1.0.0
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__access_link_bw"
+           value: "1000"
+         - name: "var__allow_advertisement"
+           value: "enabled"
+         - name: "var__auto_blacklisting"
+           value: "enabled"
+         - name: "var__bad_actor"
+           value: "enabled"
+         - name: "var__blacklist_detection_seconds"
+           value: "60"
+         - name: "var__blacklist_duration"
+           value: "300"
+         - name: "var__forwarding_vlans"
+           value: "external"
+         - name: "var__ipintelligence_dflt_action"
+           value: "drop"
+         - name: "var__per_source_ip_detection_pps"
+           value: "500"
+         - name: "var__per_source_ip_limit_pps"
+           value: "1000"
+         - name: "var__rate_increase"
+           value: "100"
+         - name: "var__rate_limit"
+           value: "1000"
+         - name: "var__rate_threshold"
+           value: "500"
+         - name: "pm__fw_syslog_servers"
+           value: "1.1.1.1:514"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp demo.dos.v1.0.0
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-demo.dos.v1.0.0"
+    template: demo.dos.v1.0.0
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file demo.dos.v1.0.0.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'demo.dos.v1.0.0.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

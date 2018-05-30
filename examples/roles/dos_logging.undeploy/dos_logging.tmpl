@@ -1,0 +1,111 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template dos_logging {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+
+
+
+
+                set cfg { 
+ltm pool dos_syslog_servers {
+    __pm__dos_syslog_servers__
+    monitor gateway_icmp
+}
+
+sys log-config destination remote-high-speed-log dos_hsl_logging {
+    distribution replicated
+    pool-name dos_syslog_servers
+    protocol udp
+}
+
+sys log-config publisher dos_log_publisher {
+    destinations {
+        dos_hsl_logging { }
+    }
+}
+
+security log profile dos_logging_profile {
+    dos-network-publisher dos_log_publisher
+    protocol-dns-dos-publisher dos_log_publisher 
+    protocol-sip-dos-publisher dos_log_publisher 
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __pm__dos_syslog_servers__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/dos_logging.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/dos_logging.cfg
+
+
+                if {([info exists {::pm__dos_syslog_servers}]) && ([string length ${::pm__dos_syslog_servers}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__dos_syslog_servers}] == -1)} {
+                      set cmd "tmsh::modify ltm pool dos_syslog_servers { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__dos_syslog_servers}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool dos_syslog_servers { members replace-all-with { ${::pm__dos_syslog_servers} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__dos_syslog_servers_properties}]) && ([string length ${::pm__dos_syslog_servers_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool dos_syslog_servers { members modify { all { ${::pm__dos_syslog_servers_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section pm {
+                        string dos_syslog_servers display "xxlarge"
+                        string dos_syslog_servers_properties display "xxlarge"
+                }
+
+                text {
+
+                        pm "Pool members"
+                        pm.dos_syslog_servers "__pm__dos_syslog_servers__"
+                        pm.dos_syslog_servers_properties "Properties for __pm__dos_syslog_servers__"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

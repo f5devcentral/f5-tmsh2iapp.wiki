@@ -1,0 +1,62 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file web_frontends_option_default_route_domain_false.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'web_frontends_option_default_route_domain_false.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp web_frontends_option_default_route_domain_false
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-web_frontends_option_default_route_domain_false"
+    template: web_frontends_option_default_route_domain_false
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__vs_address"
+           value: "1.1.1.1%100"
+         - name: "pm__apache_servers_for_http"
+           value: "12.2.2.1%100:80 12.2.2.2%100:80"
+         - name: "pm__apache_servers_for_https"
+           value: "12.2.2.1%100:443 12.2.2.2%100:443"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp web_frontends_option_default_route_domain_false
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-web_frontends_option_default_route_domain_false"
+    template: web_frontends_option_default_route_domain_false
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file web_frontends_option_default_route_domain_false.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'web_frontends_option_default_route_domain_false.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

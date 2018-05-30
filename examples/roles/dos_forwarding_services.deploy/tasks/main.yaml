@@ -1,0 +1,31 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file dos_forwarding_services.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dos_forwarding_services.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp dos_forwarding_services
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dos_forwarding_services"
+    template: dos_forwarding_services
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__listener_vlans"
+           value: "external"
+  tags:
+    - add
+

@@ -1,0 +1,66 @@
+
+---
+
+
+## Deploy section
+
+- name: Upload the data file into /tmp
+  copy:
+    src: "roles/import_external_dg/import_data.txt"
+    dest: "/tmp/import_data.txt"
+    mode: 0600
+
+- name: Add to the BIG-IP library the iApp file import_external_dg.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'import_external_dg.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp import_external_dg
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-import_external_dg"
+    template: import_external_dg
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__data"
+           value: "mydata"
+         - name: "var__data_import"
+           value: "file:///tmp/import_data.txt"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp import_external_dg
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-import_external_dg"
+    template: import_external_dg
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file import_external_dg.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'import_external_dg.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

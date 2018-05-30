@@ -1,0 +1,383 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template ClearPass_NAC_v2 {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+
+
+
+
+                set cfg { 
+ltm pool outbound_router_pool {
+	__pm__outbound_router_pool__
+}
+ltm rule clearpass_api_irule {
+    proc SorryPage { sorry_condition } {
+	#sorry_condition can be one of "unauthorized" "maintenance"
+	switch $sorry_condition {
+		"maintenance" {
+			set sorry_msg "Scheduled Maintenance Alert!"
+			set sorry_msg_details "We are currently undergoing scheduled maintenence and cannot process your request. Please try again later."
+		}
+		"unauthorized" {
+			set sec_message "Access Denied!"
+			set sec_message_details "An unauthorized activity has been detected and will not be processed! Please contact your System Administrator for support."
+		}
+		default {
+			set sorry_msg "Sorry"
+			set sorry_msg_details "We've encounted an unexpected failure while trying to process your request. Please try again later."
+		}
+	}
+	HTTP::respond 200 content " \
+		<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"> \
+		<html xmlns=\"http://www.w3.org/1999/xhtml\"> \
+		<head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /> \
+		<title>$sorry_msg</title> \
+		<style>h1 {	color: #000000;	font-size: 20px;	font-family:Arial, Helvetica, sans-serif;	} h2 {	color: #666666;	font-size: 13px;	font-family:Arial, Helvetica, sans-serif;	}	.style1 {color: #666666}</style> \
+		</head> \
+		<body> \
+		<table width=\"80%\" align=\"center\"><tr><td><h1>&nbsp;</h1><h1>&nbsp;</h1><h1>$sorry_msg</h1><h2>$sorry_msg_details</h2></td></tr><tr><td><br /><br /><br /><div align=\"center\"></div></td></tr></table> \
+		</body></html>" noserver
+}
+when RULE_INIT {
+	#Adjust values as necessary
+	set static::ip_lookup_table "clearpass_ip_compliance_table"
+	#Idle timer on client entries (must check in again before this counts down to zero)
+	set static::timeout __api_entry_timeout__
+	#Lifetime of entry - auto-expires from table after this counts down to zero
+	set static::lifetime __api_entry_lifetime__
+	set static::uri_prefix "/api/3rdparty/clearpass"
+	set static::clearpass_api_debugging __api_irule_debugging__
+	
+	#HTML Content
+	set static::manage_page "PCFET0NUWVBFIGh0bWwgUFVCTElDICItLy9XM0MvL0RURCBYSFRNTCAxLjAgVHJhbnNpdGlvbmFsLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL1RSL3hodG1sMS9EVEQveGh0bWwxLXRyYW5zaXRpb25hbC5kdGQiPjxodG1sIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hodG1sIj4NCjxoZWFkPjxtZXRhIGh0dHAtZXF1aXY9IkNvbnRlbnQtVHlwZSIgY29udGVudD0idGV4dC9odG1sOyBjaGFyc2V0PXV0Zi04IiAvPjx0aXRsZT5DbGVhcnBhc3MgQ29tcGxpYW5jZSBBQ0wgTWFuYWdlbWVudCBBcHBsaWNhdGlvbjwvdGl0bGU+DQo8c3R5bGU+aDEgewljb2xvcjogIzAwMDAwMDsJZm9udC1zaXplOiAyMHB4OyBmb250LWZhbWlseTpBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmOyB9IGgyIHsgY29sb3I6ICM2NjY2NjY7IGZvbnQtc2l6ZTogMTNweDsgZm9udC1mYW1pbHk6QXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZjsgfQkuc3R5bGUxIHtjb2xvcjogIzY2NjY2Nn08L3N0eWxlPg0KPC9oZWFkPjxib2R5PjxkaXYgYWxpZ249ImxlZnQiIG1hcmdpbj01MHB4PjxoMSBhbGlnbj0iY2VudGVyIj5DbGVhcnBhc3MgQ29tcGxpYW5jZSBBQ0wgTWFuYWdlbWVudDwvaDE+DQo8cD5UaGlzIGZvcm0gd2lsbCBhbGxvdyB5b3UgdG8gbWFuYWdlIHRoZSBDbGVhcnBhc3MgQ29tcGxpYW5jZSBBQ0wgb24gdGhlIEJJR0lQOkxUTS4gRmlsbCBvdXQgdGhlIGZvcm0gYmVsb3cgdG8gbWFuYWdlIHRoZSB0YWJsZS48L3A+PHA+PC9wPg0KPGRpdiBhbGlnbj0ibGVmdCIgbWFyZ2luPTUwcHg+DQo8Zm9ybSBtZXRob2Q9ImdldCIgbmFtZT0idHVuYTFfbWFuYWdlIiBhY3Rpb249Ii9hcGkvM3JkcGFydHkvY2xlYXJwYXNzL3RhYmxlX2Zvcm1fcHJvY2Vzcy5odG1sIj4NCjxwPlNlbGVjdCBBY3Rpb246PC9wPg0KPHA+PGlucHV0IG5hbWU9IkFjdGlvbiIgdmFsdWU9InF1ZXJ5IiB0eXBlPSJyYWRpbyI+LSANClF1ZXJ5PC9wPg0KPHA+PGlucHV0IG5hbWU9IkFjdGlvbiIgdmFsdWU9Imxpc3QiIHR5cGU9InJhZGlvIj4tIA0KTGlzdDwvcD4NCjxwPjxpbnB1dCBuYW1lPSJBY3Rpb24iIHZhbHVlPSJhZGQiIHR5cGU9InJhZGlvIj4tIEFkZDwvcD4NCjxwPjxpbnB1dCBuYW1lPSJBY3Rpb24iIHZhbHVlPSJkZWxldGUiIHR5cGU9InJhZGlvIj4tIA0KRGVsZXRlPC9wPg0KPHA+PGlucHV0IG5hbWU9IkFjdGlvbiIgdmFsdWU9ImRlbGV0ZWFsbCIgdHlwZT0icmFkaW8iPi0gDQpEZWxldGUgQWxsPC9wPg0KPHA+PC9wPg0KPHA+RW50ZXIgSVAgQWRkcmVzcyAob25seSBmb3IgUXVlcnksIEFkZCwgb3IgRGVsZXRlKTo8L3A+DQo8cD48aW5wdXQgbmFtZT0iSVBBZGRyIiBtYXhsZW5ndGg9IjE1Ij4tIElQIEFkZHJlc3M8L3A+DQo8cD48L3A+DQo8cD48aW5wdXQgbmFtZT0ic3VibWl0IiB2YWx1ZT0iU3VibWl0IiB0eXBlPSJzdWJtaXQiPjxpbnB1dCBuYW1lPSJyZXNldCIgdmFsdWU9IlJlc2V0IiB0eXBlPSJyZXNldCI+PC9wPjwvZm9ybT4NCjwvZGl2Pg0KPC9kaXY+DQo8L2JvZHk+DQo8L2h0bWw+"
+	set static::manage_page_header "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\"><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /><title>Clearpass Compliance ACL Management Application</title><style>h1 { color: #000000;	font-size: 20px; font-family:Arial, Helvetica, sans-serif; } h2 { color: #666666; font-size: 13px; font-family:Arial, Helvetica, sans-serif; }	.style1 {color: #666666}</style></head>"
+}
+	
+when HTTP_REQUEST {
+	if { [HTTP::method] equals "POST" } {
+		if { [HTTP::uri] starts_with "${static::uri_prefix}/table_update" } {
+			if { [HTTP::header Content-Type] equals "text/xml" } {
+				HTTP::collect [HTTP::header Content-Length]
+			}
+		} else {
+			if { $static::clearpass_api_debugging > 0 } { log local0. "DEBUG: Warning: Got POST to unhandled URI [HTTP::uri], discarding..." }
+			call SorryPage
+		}
+	} elseif { [HTTP::method] equals "GET" } {
+		#Prefix: /api/3rdparty/clearpass
+		if { [HTTP::path] equals "${static::uri_prefix}/table_form_process.html" }{
+			set action [URI::query [HTTP::uri] Action]
+			set ipaddr [URI::query [HTTP::uri] IPAddr]
+			set system "compliant"
+			if { $action equals "query"}{
+				if { $ipaddr ne "" }{
+					set sessval [table lookup -notouch -subtable $static::ip_lookup_table $ipaddr]
+					if { $sessval ne ""}{
+						HTTP::respond 200 content "$static::manage_page_header <BODY>The IP Address in the Query String $ipaddr is in the session table. It is set to go to the $sessval system. Timeout remaining is: [table timeout -subtable $static::ip_lookup_table -remaining $ipaddr]</BODY></HTML><p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p>" 
+					} else {
+						HTTP::respond 200 content "$static::manage_page_header <BODY>The IP Address in the Query String $ipaddr is not in the session table.</BODY></HTML><p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p>"
+					}
+				} else {
+					HTTP::respond 200 content "$static::manage_page_header <BODY><h1>ERROR!!!</h1> No IP Address Provided. Try Again.</BODY></HTML><p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p>"
+				}
+			} elseif { $action equals "add" }{
+				if { $ipaddr ne ""}{
+					table set -subtable $static::ip_lookup_table $ipaddr $system $static::timeout $static::lifetime
+					HTTP::respond 200 content "$static::manage_page_header <BODY>The IP Address in the Query String $ipaddr was added to the session table. It is set to go to the [table lookup -subtable $static::ip_lookup_table $ipaddr] system below is the table entry.<br><br>Key: $ipaddr Value:[table lookup -subtable $static::ip_lookup_table $ipaddr] Timeout Remaining: [table timeout -subtable $static::ip_lookup_table -remaining $ipaddr]<p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p></BODY></HTML>"
+				} else {
+					HTTP::respond 200 content "$static::manage_page_header <BODY>The IP Address in the Query String $ipaddr is not in the session table.</BODY></HTML><p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p>"
+				}
+					
+			} elseif {  $action equals "delete" } {
+				if { $ipaddr ne "" }{
+					table delete -subtable $static::ip_lookup_table $ipaddr
+					HTTP::respond 200 content "$static::manage_page_header <BODY>The IP Address in the Query String $ipaddr was deleted from the session table.</BODY></HTML><p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p>"
+				} else {
+					HTTP::respond 200 content "$static::manage_page_header <BODY>The IP Address in the Query String $ipaddr is not in the session table.</BODY></HTML>"
+				}
+			} elseif { $action equals "list" }{
+				set ips [table keys -subtable $static::ip_lookup_table -notouch]
+				set numips [table keys -subtable $static::ip_lookup_table -count]
+				set response "$static::manage_page_header <BODY>Below is a list of all $numips IP addresses in the table: <br><br>"
+				foreach ip $ips {
+					append response "$ip Value: [table lookup -notouch -subtable $static::ip_lookup_table $ip] Timeout: [table timeout -subtable $static::ip_lookup_table -remaining $ip]      <a href=/api/3rdparty/clearpass/table_form_process.html?Action=delete&IPAddr=$ip>Delete</a><br>"
+				}
+				append response "<p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p></BODY></HTML>"
+				HTTP::respond 200 content $response 
+			} elseif { $action equals "deleteall" }{
+				set count [table keys -subtable $static::ip_lookup_table -count]
+				table delete -subtable $static::ip_lookup_table -all
+				HTTP::respond 200 content "$static::manage_page_header <BODY>All table entries for subtable $static::ip_lookup_table which contained $count entrires have been deleted. There are now [table keys -subtable $static::ip_lookup_table -count] in the table.<p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p></BODY></HTML>"
+			} else {
+				HTTP::respond 200 content "$static::manage_page_header <BODY>The action selected $action is invalid. Please try again.<p><a href=/api/3rdparty/clearpass/tablemanage.html>Return to Main Management Page</a></p></BODY></HTML>"
+			}
+		} elseif { [HTTP::path] equals "${static::uri_prefix}/tablemanage.html" } {
+			HTTP::respond 200 content [b64decode $static::manage_page]
+		} elseif { [HTTP::path] starts_with "${static::uri_prefix}" } {
+			HTTP::respond 302 Location "${static::uri_prefix}/tablemanage.html" 
+		} else {
+			if { $static::clearpass_api_debugging > 0 } { log local0. "DEBUG: Warning: Received GET to unhandled URI [HTTP::path], discarding..." }
+			call SorryPage
+		}
+	} else {
+		if { $static::clearpass_api_debugging > 0 } { log local0. "DEBUG: Warning: Received unhandled method [HTTP::method] to unhandled URI [HTTP::uri], discarding..." }
+		call SorryPage
+	}
+}
+
+when HTTP_REQUEST_DATA {
+	set ipaddr [findstr [HTTP::payload] <ip> 4 </ip>]
+	set compliance_string [findstr [HTTP::payload] <posture> 9 </posture>]
+	if { [table lookup -notouch -subtable $static::ip_lookup_table $ipaddr] ne "" } { 
+		#IP Address already exists in table so remove entry and re-add (incase posture changed)
+		table delete -subtable $static::ip_lookup_table $ipaddr
+		table add -subtable $static::ip_lookup_table $ipaddr $compliance_string $static::timeout $static::lifetime
+	} else {
+		#No Matching table entry found so just add new entry
+		table add -subtable $static::ip_lookup_table $ipaddr $compliance_string $static::timeout $static::lifetime
+	}
+	if { $static::clearpass_api_debugging > 0 } { log local0. "DEBUG: adding table entry: $static::ip_lookup_table $ipaddr $compliance_string $static::timeout $static::lifetime" }
+}
+}
+ltm rule clearpass_enforcement_irule {
+    when RULE_INIT {
+	#Adjust values as necessary
+	set static::ip_enforcement_table "clearpass_ip_compliance_table"
+	set static::clearpass_enforcement_debug __enforcement_irule_debugging__
+}
+
+when CLIENT_ACCEPTED {
+	## Apply this iRule to any VIP you want to protect including IP Forwarding VIPs
+	#capture source IP address
+	if { [IP::client_addr] contains "%" } { 
+		# We're running in a Route Domain, so drop the RD specifier
+		set clientIP [getfield [IP::client_addr] "%" 1]
+	} else {
+		set clientIP [IP::client_addr]
+	}
+	set client_status [string tolower [table lookup -subtable $static::ip_enforcement_table $clientIP]]
+	if { $client_status equals "healthy" } {
+		#Match found, status compliant
+		if { $static::clearpass_enforcement_debug > 0 } { log local0. "IP Enforcement Table match: entry found for [IP::remote_addr], status: $client_status" }
+	} elseif { $client_status ne "" } {
+		#Match found, but not compliant status
+		if { $static::clearpass_enforcement_debug > 0 } { log local0. "IP Enforcement Table match: entry found for [IP::remote_addr], status: $client_status" }
+		reject
+	} else {
+		#No Match Found
+		if { $static::clearpass_enforcement_debug > 0 } { log local0. "IP [IP::remote_addr] not found in IP Enforcement Table" }
+		drop
+	}
+}
+}
+ltm virtual clearpass_api_vs {
+    destination __api_ipaddr__:443
+    ip-protocol tcp
+    mask 255.255.255.255
+    profiles {
+        clientssl {
+            context clientside
+        }
+        http { }
+        tcp { }
+    }
+    rules {
+        clearpass_api_irule
+    }
+    source 0.0.0.0/0
+    translate-address enabled
+    translate-port enabled
+    vlans {
+        __api_enabledon_vlans__
+    }
+    vlans-enabled
+}
+ltm virtual outbound_IP_vs {
+    destination 0.0.0.0:0
+    ip-forward
+    mask any
+    profiles {
+        outbound_ip_fastl4 { }
+    }
+    rules {
+        clearpass_enforcement_irule
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type __enforcement_ip_snat__
+    }
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __enforcement_ip_enabledon_vlans__
+    }
+    vlans-enabled
+}
+ltm virtual outbound_tcp_vs {
+    destination 0.0.0.0:0
+    ip-protocol tcp
+    mask any
+    pool outbound_router_pool
+    profiles {
+        outbound_tcp_fastl4 { }
+    }
+    rules {
+        clearpass_enforcement_irule
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type __enforcement_tcp_snat__
+    }
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __enforcement_tcp_enabledon_vlans__
+    }
+    vlans-enabled
+}
+ltm virtual outbound_udp_vs {
+    destination 0.0.0.0:0
+    ip-protocol udp
+    mask any
+    pool outbound_router_pool
+    profiles {
+        outbound_udp_fastl4 { }
+    }
+    rules {
+        clearpass_enforcement_irule
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type __enforcement_udp_snat__
+    }
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __enforcement_udp_enabledon_vlans__
+    }
+    vlans-enabled
+}
+ltm profile fastl4 outbound_ip_fastl4 {
+    defaults-from fastL4
+    loose-close enabled
+    loose-initialization enabled
+}
+ltm profile fastl4 outbound_tcp_fastl4 {
+    defaults-from fastL4
+    loose-close enabled
+    loose-initialization enabled
+}
+ltm profile fastl4 outbound_udp_fastl4 {
+    defaults-from fastL4
+    loose-close enabled
+    loose-initialization enabled
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __api_enabledon_vlans__ {${::var__api_enabledon_vlans}} __api_entry_lifetime__ {${::var__api_entry_lifetime}} __api_entry_timeout__ {${::var__api_entry_timeout}} __api_ipaddr__ {${::var__api_ipaddr}} __api_irule_debugging__ {${::var__api_irule_debugging}} __enforcement_ip_enabledon_vlans__ {${::var__enforcement_ip_enabledon_vlans}} __enforcement_ip_snat__ {${::var__enforcement_ip_snat}} __enforcement_irule_debugging__ {${::var__enforcement_irule_debugging}} __enforcement_tcp_enabledon_vlans__ {${::var__enforcement_tcp_enabledon_vlans}} __enforcement_tcp_snat__ {${::var__enforcement_tcp_snat}} __enforcement_udp_enabledon_vlans__ {${::var__enforcement_udp_enabledon_vlans}} __enforcement_udp_snat__ {${::var__enforcement_udp_snat}} __pm__outbound_router_pool__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/ClearPass_NAC_v2.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/ClearPass_NAC_v2.cfg
+
+
+                if {([info exists {::pm__outbound_router_pool}]) && ([string length ${::pm__outbound_router_pool}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__outbound_router_pool}] == -1)} {
+                      set cmd "tmsh::modify ltm pool outbound_router_pool { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__outbound_router_pool}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool outbound_router_pool { members replace-all-with { ${::pm__outbound_router_pool} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__outbound_router_pool_properties}]) && ([string length ${::pm__outbound_router_pool_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool outbound_router_pool { members modify { all { ${::pm__outbound_router_pool_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string api_enabledon_vlans display "xxlarge"
+                        string api_entry_lifetime display "xxlarge"
+                        string api_entry_timeout display "xxlarge"
+                        string api_ipaddr display "xxlarge"
+                        string api_irule_debugging display "xxlarge"
+                        string enforcement_ip_enabledon_vlans display "xxlarge"
+                        string enforcement_ip_snat display "xxlarge"
+                        string enforcement_irule_debugging display "xxlarge"
+                        string enforcement_tcp_enabledon_vlans display "xxlarge"
+                        string enforcement_tcp_snat display "xxlarge"
+                        string enforcement_udp_enabledon_vlans display "xxlarge"
+                        string enforcement_udp_snat display "xxlarge"
+                }
+
+                section pm {
+                        string outbound_router_pool display "xxlarge"
+                        string outbound_router_pool_properties display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.api_enabledon_vlans "API Listener VLAN name"
+                        var.api_entry_lifetime "Enforcement ACL Entry Lifetime in seconds"
+                        var.api_entry_timeout "Enforcement ACL Entry Idle Timeout in seconds"
+                        var.api_ipaddr "API Listener IP Address"
+                        var.api_irule_debugging "API Debug Logging Enabled 0/1"
+                        var.enforcement_ip_enabledon_vlans "Enforcement IP Procotol Listener VLAN name"
+                        var.enforcement_ip_snat "Enforcement IP Protocol SNAT - none/automap/pool"
+                        var.enforcement_irule_debugging "Enforcement Debug Logging Enabled 0/1"
+                        var.enforcement_tcp_enabledon_vlans "Enforcement TCP Procotol Listener VLAN name"
+                        var.enforcement_tcp_snat "Enforcement TCP Protocol SNAT - none/automap/pool"
+                        var.enforcement_udp_enabledon_vlans "Enforcement UDP Procotol Listener VLAN name"
+                        var.enforcement_udp_snat "Enforcement UDP Protocol SNAT - none/automap/pool"
+
+                        pm "Pool members"
+                        pm.outbound_router_pool "Outbound Default Router pool members - ip1:0 ip2:0 ..."
+                        pm.outbound_router_pool_properties "Properties for Outbound Default Router pool members - ip1:0 ip2:0 ..."
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

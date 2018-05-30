@@ -1,0 +1,162 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template ltm_policy {
+
+    actions {
+        definition {
+
+            implementation {
+
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+
+
+
+
+
+
+                set cfg { 
+
+ltm pool pool1 {
+    __pm__pool1__
+    monitor http 
+}
+
+ltm pool pool2 {
+    __pm__pool2__
+    monitor http
+}
+
+
+ }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__pool1__ {} __pm__pool2__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/ltm_policy.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/ltm_policy.cfg
+
+                set policy [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " {ltm policy test-policy legacy  controls add { forwarding } requires add { http } rules add { default { actions add { 0 { forward select pool pool2 } } ordinal 1 } pool1 { actions add { 0 { forward select pool pool1 } } conditions add { 0 { http-header name pool contains values { pool1 } } } } } strategy first-match}]
+                puts "$policy"
+                tmsh::create $policy
+
+
+                set cfg { 
+
+ltm virtual test-virtual {
+    destination __virtual_address__:__virtual_port__
+    ip-protocol tcp
+    mask 255.255.255.255
+    policies {
+	test-policy { }
+    }
+    profiles {
+        http { }
+        tcp { }
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+} }
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__pool1__ {} __pm__pool2__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/ltm_policy.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/ltm_policy.cfg
+
+
+                if {([info exists {::pm__pool1}]) && ([string length ${::pm__pool1}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__pool1}] == -1)} {
+                      set cmd "tmsh::modify ltm pool pool1 { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__pool1}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool pool1 { members replace-all-with { ${::pm__pool1} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__pool1_properties}]) && ([string length ${::pm__pool1_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool pool1 { members modify { all { ${::pm__pool1_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+                if {([info exists {::pm__pool2}]) && ([string length ${::pm__pool2}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__pool2}] == -1)} {
+                      set cmd "tmsh::modify ltm pool pool2 { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__pool2}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool pool2 { members replace-all-with { ${::pm__pool2} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__pool2_properties}]) && ([string length ${::pm__pool2_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool pool2 { members modify { all { ${::pm__pool2_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string virtual_address display "xxlarge"
+                        string virtual_port display "xxlarge"
+                }
+
+                section pm {
+                        string pool1 display "xxlarge"
+                        string pool1_properties display "xxlarge"
+                        string pool2 display "xxlarge"
+                        string pool2_properties display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.virtual_address "IP address of the VIP"
+                        var.virtual_port "Port of the VIP"
+
+                        pm "Pool members"
+                        pm.pool1 "Pool members for pool1"
+                        pm.pool1_properties "Properties for Pool members for pool1"
+                        pm.pool2 "Pool members for pool2"
+                        pm.pool2_properties "Properties for Pool members for pool2"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+
+}

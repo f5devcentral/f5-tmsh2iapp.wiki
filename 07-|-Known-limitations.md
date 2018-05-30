@@ -13,5 +13,7 @@ The known limitations reported in this page are issues that are not caused by an
 
 * When creating an iApp that manages traffic-group-1 settings it works fine until the time the iApp needs to be deleted then the iApp fails because traffic-group-1 is a built-in traffic-group that cannot be deleted. This might happen with other built-in objects. The ideal behaviour would be to bring them to their factory default settings.
 
+* For referencing an ASM policy no special BIG-IP version is required. For importing an external ASM policy it requires fixes for ID693694 and ID675232 (fixes exist) and ideally ID721717 (this latter is needed to allow iApp reconfiguration, workaround for this issue is to generate the iApp with -disable-strict-updates). Send me an e-mail if you are interested in this feature.
+
 
 

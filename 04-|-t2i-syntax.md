@@ -234,7 +234,7 @@ In other words, the two benefits of defining them as TCL lists allow:
 * multi-word values
 * empty values are possible too
 
-See also the provided example in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Sample-t2i-files) which also includes an screenshot.
+See also the provided example in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/03-%7C-Sample-t2i-files) which also includes an screenshot.
 
 # Attributes
 

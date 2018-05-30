@@ -4,7 +4,7 @@ The next output is the help that can be seen from the tool when running `tmsh2ia
 Synopsis:
 
 - iApp creation: 
-
+   tmsh2iapp.pl auto <template file with .t2i extension>
    tmsh2iapp.pl (service|nofolder|common) <template file with .t2i extension>
    tmsh2iapp.pl (service|nofolder|common)-disable-strict-updates <template file with .t2i extension>
    tmsh2iapp.pl system <template file with .t2i extension>
@@ -24,6 +24,8 @@ Additional information:
 Details: 
 
   + Parameters for iApp creation:
+
+       auto - The type of iApp generated is indicated with an @option(iapp-type) attribute in the .t2i file. Any of the options below is possible. ie: @option(iapp-type): service
 
        service - This is the most typical option. The configuration will be contained in it's own iApp folder in the partition where the iApp is instantiated.
        service-disable-strict-updates - Like "service" but allows the iApp generated configuration to be modified from outside the iApp.

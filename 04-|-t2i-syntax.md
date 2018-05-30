@@ -108,7 +108,7 @@ ltm pool apache_servers_for_https {
 
 When instantiating an iApp the pool members are specified as a list of space delimited <ip address:port> items. Pool member parameters automatically creates an additional parameter named "Properties for the pool" which allows specifying common properties for all members. These can be seen in the first two text lines of the next screenshot.
 
-**Note: this feature cannot be used effectively some cases because of issues found (not tmsh2iapp specific). See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations) for more details.**
+**Note: this feature cannot be used effectively some cases because of issues found (not tmsh2iapp specific). See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/07-%7C-Known-limitations) for more details.**
 
 ![Using pool members example](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/using_pool_members.png)
 
@@ -133,7 +133,7 @@ Likewise pool members for using this type of parameter just specify the data rec
 
 Unlike pool members there are no common or per data record element properties.
 
-**Note: there is a known issue when using this feature which is not tmsh2iapp specific. See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations) for more details**
+**Note: there is a known issue when using this feature which is not tmsh2iapp specific. See [Known limitations page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/07-%7C-Known-limitations) for more details**
 
 ## Multi-value parameter: AFM Firewall address list
 
@@ -234,7 +234,7 @@ In other words, the two benefits of defining them as TCL lists allow:
 * multi-word values
 * empty values are possible too
 
-See also the provided example in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Sample-t2i-files) which also includes an screenshot.
+See also the provided example in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/03-%7C-Sample-t2i-files) which also includes an screenshot.
 
 # Attributes
 
@@ -416,7 +416,7 @@ ltm virtual forwarding-firewall {
 
 This example can be downloaded in full from tmsh2iapp example [auto-threshold anti-DoS AFM configuration in a single iApp](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/demo.dos.v1.0.0.t2i)
 
-[*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/tmsh2iapp-command-line).
+[*] Note it is possible to create an iApp that doesn't create objects in it's own directory and creates them directly into the partition. See the `system` and `common` options in the [tmsh2iapp command line page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/06-%7C-tmsh2iapp-command-line).
 
 ## Within-config attributes - specifying iApp's partition with `@partition`
 

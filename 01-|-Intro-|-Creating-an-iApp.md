@@ -6,7 +6,7 @@ Given that when using tmsh2iapp you might also do some file manipulation (copies
 
 1. Copy the tmsh2iapp.pl file to the BIG-IP in the `/tmp` directory of the BIG-IP. We will use this directory as our main working directory. Set execute permissions to the utility with `chmod +x tmsh2iapp.pl`.
 
-Alternatively see the [Installing tmsh2iapp page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Installing-tmsh2iapp) if you want to install the tool in a Linux machine.
+Alternatively see the [Installing tmsh2iapp page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/05-%7C-Installing-tmsh2iapp) if you want to install the tool in a Linux machine.
 
 # Create a baseline .t2i with the BIG-IP GUI and tmsh2iapp
 
@@ -99,7 +99,7 @@ The generated iApp is a regular iApp. The configuration created can be inspected
 
 These allow you to deploy the generated iApp by creating Ansible playbook/Heat template/iWorkflow import files with iApp's variables ready to be filled in. Creating these is as simple as:
 
-For Ansible playbooks: `./tmsh2iapp.pl ansible-create /tmp/sample_config.t2i`
+For Ansible role or playbook: `./tmsh2iapp.pl (ansible-role|ansible-playbook) /tmp/sample_config.t2i`
 
 For Heat templates: `./tmsh2iapp.pl heat-create /tmp/sample_config.t2i`
 

@@ -45,7 +45,7 @@ Download [dynamic_internal_data_group.t2i](https://raw.githubusercontent.com/wik
 
 To use this example just type `tmsh2iapp.pl service snat.t2i`
 
-Please note that because of [Known limitation](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/Known-limitations)ID 373568 (not tmsh2iapp specific) the data-group firstly needs to be instantiated with no records and then reconfigured with the desired records.
+Please note that because of [Known limitation](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/07-%7C-Known-limitations) ID 373568 (not tmsh2iapp specific) the data-group firstly needs to be instantiated with no records and then reconfigured with the desired records.
 
 # Importing an external data-group
 

@@ -1,5 +1,7 @@
 These .t2i files show specific t2i syntax functionalities creating functional iApps. You can also use these to check how easy it is to create an iApp with tmsh2iapp.
 
+I provide [all these examples as a single .zip file](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples.zip) and additionally contain SSL keys&certs, ASM policies, external data-group files, etc... to instantiate them. You can also find ansible roles used to instantiate these examples and values used for the parameters.
+
 # A simple config of a pair of HTTP and HTTPS virtual servers
 
 This is a good example to start with, it only contains two VIPs and two pools. 

@@ -8,6 +8,7 @@ in alphabetic order
 - Hitesh Patel
 - Luke Siler
 - Manju Bhat
+- Matthew Sigurko
 - Payal Singh
 - Terence Kam
 

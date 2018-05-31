@@ -3,6 +3,12 @@
 
 Yes they are. You can use them the very same way as any other iApp. Furthermore tmsh2iapp is able to create iApps that match iWorkflow requirements. The iApps generated can also be used with other orchestration tools and actually tmsh2iapp can also generate baseline playbooks, Heat templates and iWorkflow JSON import files to use them easily. This reduces even further the amount of work required to deploy a service.
 
+* **Are .t2i files automatically generated?**
+
+No, the t2i file is not generated automatically. It has to be edited (notice the "minimal editing required" the diagram). 
+
+The options `snapshot-create` and `t2i-create` can be used to create a baseline .t2i file but this should not be considered good enough for automatic iApp generation.
+
 * **Personalizing object names / Having per-iApp unique object names**
 
 You don't need to modify your iApp in order to have unique object names for each iApp instance. iApps (and therefore tmsh2iapp) by default create their configurations in a per-iApp instance folder. So for example, if an iApp creates a VIP named `myvip` and we instantiate this iApp twice, ie: `service1` and `service2` This will create the following objects:

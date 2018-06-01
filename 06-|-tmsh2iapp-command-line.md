@@ -12,6 +12,7 @@ Synopsis:
 - Heat template: tmsh2iapp.pl heat-create <template file with .t2i extension>
 - Ansible playbook: tmsh2iapp.pl ansible-create <template file with .t2i extension>
 - iWorkflow JSON files: tmsh2iapp.pl (iworkflow-template-import|iworkflow-json-apl) <template file with .t2i extension>
+- BIG-IP Controller (aka Container Connector) ConfigMap: tmsh2iapp.pl container-configmap <template file with .t2i extension>
 - For creating a baseline .t2i file:
    tmsh2iapp.pl snapshot-create <name of the snapshot>
    tmsh2iapp.pl t2i-create <name of snapshot #1> <name of snapshot #2>
@@ -54,6 +55,10 @@ Details:
        iworkflow-json-apl - Only create the APL JSON file.
 
        Note: At the moment tmsh2iapp doesn't feature creating service templates and service instances JSON files.
+
+  + Parameter for creating ConfigMaps for BIG-IP Controller (aka Container Connector):
+
+       container-configmap - Creates a ConfigMap for deploying the iApp with BIG-IP Controller.
 
    + Parameters for creating a baseline .t2i file (these are expected to be run in a BIG-IP):
       

@@ -27,9 +27,11 @@ To use this example just type `tmsh2iapp.pl auto ltm_policy.t2i`
 
 # A complete APM policy with per-session and per-request policies suitable for use with Secure Web Gateway
 
-Download [apm-policy-swg.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/apm-policy-swg.t2i)
+Download [apm-swg-json.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/apm-swg-json.t2i)
 
-To use this example just type `tmsh2iapp.pl service apm-policy-swg.t2i`
+To use this example just type `tmsh2iapp.pl auto apm-policy-swg.t2i`
+
+Note that this example passes some of the variables as JSPN lists. This is useful for handling multiple-choice/multiple-select survey variables in Ansible Tower but it might be useful for other YAML based automation tools
 
 ![Screenshot](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/images/apm_policy_for_swg.png)
 

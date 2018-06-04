@@ -22,7 +22,7 @@ In addition the iApp parameters a t2i file also contains attributes which are no
 - labels for the parameters
 - iApp description
 - force to use specific BIG-IP versions
-- allow importing of SSL certificates, private keys, external data-groups, etc... from a local file or remote URL
+- allow importing of SSL certificates, private keys, external data-groups, ASM policies, etc... from a local file or remote URL
 - the type of parameter to include a validator automatically
 - hint to display the parameter in the GUI wider or narrower
 
@@ -323,6 +323,7 @@ ltm profile client-ssl my-client-ssl {
 }
 ```
 
+Please note that import(asm-policy) is now supported with upcoming BIG-IP v14 or using v13 + fixes for ID693694 and ID675232. Note that to due to pending fix for ID721717 in order to allow iApp reconfiguration the iApp has to be created with -disable-strict-updates
 
 ### Parameter-type specific `@properties(<variable name>): <parameter-type dependent value>`
 

@@ -22,7 +22,7 @@ In addition the iApp parameters a t2i file also contains attributes which are no
 - labels for the parameters
 - iApp description
 - force to use specific BIG-IP versions
-- allow importing of SSL certificates, private keys, external data-groups, etc... from a local file or remote URL
+- allow importing of SSL certificates, private keys, external data-groups, ASM policies, etc... from a local file or remote URL
 - the type of parameter to include a validator automatically
 - hint to display the parameter in the GUI wider or narrower
 
@@ -323,6 +323,7 @@ ltm profile client-ssl my-client-ssl {
 }
 ```
 
+Please note that import(asm-policy) is now supported with upcoming BIG-IP v14 or using v13 + fixes for ID693694 and ID675232. Note that to due to pending fix for ID721717 in order to allow iApp reconfiguration the iApp has to be created with -disable-strict-updates
 
 ### Parameter-type specific `@properties(<variable name>): <parameter-type dependent value>`
 
@@ -344,7 +345,7 @@ ltm data-group external str_testclass_ext {
 }
 ```
 
-## Attributes for the iApp itself `@iapp(<attribute>)`
+## Attributes for the iApp itself - TMSH attributes `@iapp(<attribute>)`
 
 These attributes are application services properties that can be seen with the following tmsh command:
 
@@ -372,6 +373,20 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 ```
 @iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
 ```
+
+## Attributes for the iApp itself - Specifying auto command line iapp-type with `@option(iapp-type)`
+
+Since May 2018 it is possible to specify `tmsh2iapp.pl auto <file.t2i>` and the type of iApp generated (ie: service, nofolder, service-disable-strict-updates, etc..) option can be specified in the .t2i file itself. 
+
+Besides that this way everything is kept in the .t2i I find this is useful when you don't want to remember what parameters needs the iApp to be generated or it is desired to force what type of iApp should be generated. 
+
+## Attributes for the iApp itself - disable creating pool member's nodes in partition's default routing domain
+
+Since May 2018 when an iApp creates pool members using partition's default routing domain, the nodes's names automatically will get appended the routing domain. This is the ideal behaviour but it can be disabled by using the following.
+
+`@option(default-route-domain): false`
+
+Please note that in any case if the pool member already explicitly specifies the routing domain (ie: 10.20.10.200%15:80) then the paration's default routing domain is not applied.
 
 ## Within-config attributes - specifying iApp's folder with `@service_folder`
 
@@ -436,4 +451,17 @@ net self @partition/test {
 ```
 
 Note that this attribute can be used anywhere within the `.t2i` file, just like `@service_folder`.
+
+## Within-config attributes - specifying iApp's partition default routing domain with `@defaultrd`
+
+It should not be required but it is possible to explicitly indicate iApp's partition routing domain ID with the this new attribute. To be more clear, this routing domain ID is extracted from BIG-IP's configuration section like:
+
+```
+auth partition test-rd100 {
+    default-route-domain 100
+}
+```
+
+when the iApp is instantiated in partition test-rd100.
+
 

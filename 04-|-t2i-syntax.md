@@ -345,7 +345,7 @@ ltm data-group external str_testclass_ext {
 }
 ```
 
-## Attributes for the iApp itself `@iapp(<attribute>)`
+## Attributes for the iApp itself -- TMSH attributes `@iapp(<attribute>)`
 
 These attributes are application services properties that can be seen with the following tmsh command:
 
@@ -373,6 +373,12 @@ The iapp attribute unsupported-bigip-versions is an extension that is only appli
 ```
 @iapp(unsupported-bigip-versions): ["11.6.1", "12.0.1"]
 ```
+
+## Attributes for the iApp itself -- Specifying auto command line iapp-type with `@option(iapp-type)`
+
+Since May 2018 it is possible to specify `tmsh2iapp.pl auto <file.t2i>` and the type of iApp generated (ie: service, nofolder, service-disable-strict-updates, etc..) option can be specified in the .t2i file itself. 
+
+Besides that this way everything is kept in the .t2i I find this is useful when you don't want to remember what parameters needs the iApp to be generated or it is desired to force what type of iApp should be generated. 
 
 ## Within-config attributes - specifying iApp's folder with `@service_folder`
 

@@ -438,3 +438,16 @@ net self @partition/test {
 
 Note that this attribute can be used anywhere within the `.t2i` file, just like `@service_folder`.
 
+## Within-config attributes - specifying iApp's partition default routing domain with `@defaultrd`
+
+It should not be required but it is possible to explicitly indicate iApp's partition routing domain ID with the this new attribute. To be more clear, this routing domain ID is extracted from BIG-IP's configuration section like:
+
+```
+auth partition test-rd100 {
+    default-route-domain 100
+}
+```
+
+when the iApp is instantiated in partition test-rd100.
+
+

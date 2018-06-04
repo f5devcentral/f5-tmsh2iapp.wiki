@@ -1,9 +1,0 @@
-# Tests requirements
-# vlans external, internal, vpn, servers
-# interfaces 1.1, 1.2
-# route-domain 100
-# partition: test-rd100 with default-route-domain 100
-# provisioning: modify sys provision ltm afm pem ilx apm level minimum
-# SSH cert in authorized keys
-# creat net self external address 10.105.211.10/24 vlan external
-

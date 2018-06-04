@@ -9,7 +9,8 @@ sys application template LTM_for_ITC {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,26 @@ sys application template LTM_for_ITC {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                puts ">>> pool member variables"
+                puts "> __pm__pool_AFM__ >${::pm__pool_AFM}<"
+                if {[info exists {::pm__pool_AFM_properties}]} { puts "> __pm__pool_AFM__ properties >${::pm__pool_AFM_properties}<" }
+
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 ltm persistence source-addr nfv_persist {
@@ -118,6 +133,8 @@ ltm virtual quic_vs {
     translate-port disabled
     vs-index 4
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __pm__pool_AFM__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/LTM_for_ITC.cfg "w"]
@@ -152,7 +169,7 @@ ltm virtual quic_vs {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -173,5 +190,6 @@ ltm virtual quic_vs {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp LTM_for_ITC generated with tmsh2iapp 20180601.3"
 
 }

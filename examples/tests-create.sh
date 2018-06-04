@@ -23,5 +23,10 @@ for i in $@ ; do
 	if [ -r $iapp.files ]; then
 		cp $iapp.files/* roles/$iapp
 	fi
+
+	if ! egrep -q "[[:space:]]$iapp([[:space:]]|$)" tests-run.yaml ; then
+
+		echo "Notice that $iapp is not in tests-run.yaml"
+	fi
 done
 

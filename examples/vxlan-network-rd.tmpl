@@ -1,0 +1,177 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template vxlan-network-rd {
+
+    actions {
+        definition {
+
+            implementation {
+
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type nofolder is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+                tmsh::cd ".."
+
+
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__vxlanid}]} { puts "> __vxlanid__ >${::var__vxlanid}<" } else { puts "> __vxlanid__ is undefined" }
+
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
+                set cfg { 
+net fdb tunnel vxlan-__vxlanid__ {
+    records {
+        02:00:17:69:d6:f2 {
+            endpoint 10.105.212.202
+        }
+        02:00:17:69:d6:f3 {
+            endpoint 10.105.212.203
+        }
+        02:00:17:69:d6:f5 {
+            endpoint __local__bigip_provider_ip__
+        }
+    }
+}
+
+net tunnels tunnel vxlan-__vxlanid__ {
+    key __vxlanid__
+    local-address __local__bigip_provider_ip__
+    profile /Common/vxlan-ovsdb-multipoint
+}
+
+net route-domain vxlan-__vxlanid__ {
+    id __vxlanid__
+    parent /Common/0
+    strict disabled
+    vlans {
+        vxlan-__vxlanid__
+    }
+}
+
+net self self-vxlan-__vxlanid__ {
+    address __local__self_vxlan__
+    traffic-group /Common/traffic-group-local-only
+    vlan vxlan-__vxlanid__
+} }
+
+
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __vxlanid__ {${::var__vxlanid}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+
+                set this_bigip [ tmsh::list sys global-settings hostname ]
+                regexp -line "hostname (.*)" $this_bigip x this_bigip
+                puts "Found this BIG-IP is $this_bigip"
+                set index_bigip -1
+                set list_bigips [split [regexp -all -inline {\S+} $local__bigip_names]]
+                set i 0
+
+                foreach bigip $list_bigips {
+                   if {[regexp -nocase ^$bigip $this_bigip]} {
+                      puts "Matched $bigip with $this_bigip using index $i"
+                      if {$index_bigip != -1} {
+                          set i_name [lindex $i $list_bigips]
+                          set index_name [lindex $index_bigip $list_bigips]
+                          error "Several matches found for $this_bigip with indexes $index_bigip ($index_name) and $i ($i_name)"
+                      }
+                      set index_bigip $i
+                   }
+                   incr i
+                }
+                if {$index_bigip == -1} {
+                   error "Could not find $this_bigip in list >$local__bigip_names<"
+                }
+
+                set n_bigips [llength $list_bigips]
+                set ll [llength ${::local__bigip_provider_ip}]
+                if {$ll != $n_bigips} {
+                   error "The number of values in the variable local__bigip_provider_ip ($ll) is different than the number of BIG-IPs ($n_bigips), variable value is >${::local__bigip_provider_ip}<"
+                }
+
+                set value [lindex ${::local__bigip_provider_ip} $index_bigip]
+                puts "Applying local value >$value< for __local__bigip_provider_ip__"
+                set cfg [string map "__local__bigip_provider_ip__ {$value}" $cfg]
+                set ll [llength ${::local__self_vxlan}]
+                if {$ll != $n_bigips} {
+                   error "The number of values in the variable local__self_vxlan ($ll) is different than the number of BIG-IPs ($n_bigips), variable value is >${::local__self_vxlan}<"
+                }
+
+                set value [lindex ${::local__self_vxlan} $index_bigip]
+                puts "Applying local value >$value< for __local__self_vxlan__"
+                set cfg [string map "__local__self_vxlan__ {$value}" $cfg]
+
+                set fileId [open /var/tmp/vxlan-network-rd.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/vxlan-network-rd.cfg
+
+
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string vxlanid display "xxlarge"
+                }
+
+                section local {
+                        string bigip_names display "xxlarge"
+                        string bigip_provider_ip display "xxlarge"
+                        string self_vxlan display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.vxlanid "VxLAN ID of the default-route network"
+
+                        local "Per BIG-IP local variables"
+                        local.bigip_names "List of all the BIG-IP names in the cluster"
+                        local.bigip_provider_ip "IP address of the provider interface"
+                        local.self_vxlan "IP address with prefix of the self interface connected to the VxLAN"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+    description "iApp vxlan-network-rd generated with tmsh2iapp 20180601.3"
+
+}

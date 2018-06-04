@@ -17,6 +17,8 @@
   roles: 
 #    - afm
 #    - AFM_for_ITC
+#    - apm-swg
+#    - apm-swg-json
 #    - ClearPass_NAC_v2
 #    - demo.dos.v1.0.0
 #    - demo.dpi
@@ -38,14 +40,15 @@
 #    - import_ssl
 #    - LTM_for_ITC
 #    - ltm_policy
+#    - ltm_asm_policy_imported
 #    - snat
 #    - virtual-ilx-workspace // pending, waiting for support case to clarify
+#    - vxlan-network-rd
 #    - web_frontends
 #    - web_frontends_nolabels
 #    - web_frontends_option_default_route_domain_false
 #    - web_frontends_option_default_route_domain_true // pending but failure not in tmsh2iapp, see https://github.com/F5Networks/f5-ansible/issues/738
 #    - web_frontends_option_default_route_domain_true-fullpath
 #    - web_frontends_simple
-    - ltm_asm_policy_imported
 
 

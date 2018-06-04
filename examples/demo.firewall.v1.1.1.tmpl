@@ -1,0 +1,260 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template demo.firewall.v1.1.1 {
+
+    actions {
+        definition {
+
+            implementation {
+
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+
+
+
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<"
+ }
+                if {[info exists {::var__fw_enforced_staged_policy}]} { puts "> __fw_enforced_staged_policy__ >${::var__fw_enforced_staged_policy}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                if {[info exists {::fwal__external_prefixes}]} { puts "> __fwal__external_prefixes__ >${::fwal__external_prefixes}<"
+ }
+                if {[info exists {::fwal__internal_prefixes}]} { puts "> __fwal__internal_prefixes__ >${::fwal__internal_prefixes}<"
+ }
+                if {[info exists {::fwal__smb_servers_prefixes}]} { puts "> __fwal__smb_servers_prefixes__ >${::fwal__smb_servers_prefixes}<"
+ }
+                if {[info exists {::fwal__vpn_prefixes}]} { puts "> __fwal__vpn_prefixes__ >${::fwal__vpn_prefixes}<"
+ }
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
+                set cfg { 
+ltm virtual forwarding-firewall {
+    destination 0.0.0.0:any
+    mask any
+    __fw_enforced_staged_policy__ demo_policy
+    profiles {
+        fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans { __forwarding_vlans__ }
+    vlans-enabled
+}
+
+security firewall address-list smb_servers_prefixes {
+    addresses {
+        __fwal__smb_servers_prefixes__
+    }
+}
+
+security firewall address-list vpn_prefixes {
+    addresses {
+        __fwal__vpn_prefixes__
+    }
+}
+
+security firewall address-list external_prefixes {
+    addresses {
+        __fwal__external_prefixes__
+    }
+}
+
+security firewall address-list internal_prefixes {
+    addresses {
+        __fwal__internal_prefixes__
+    }
+}
+
+security firewall policy demo_policy {
+    rules {
+        smb_from_internal_to_servers {
+            action accept
+            ip-protocol tcp
+            log yes
+            destination {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                ports {
+                    microsoft-ds { }
+                    netbios-ssn { }
+                }
+            }
+            source {
+                address-lists {
+                    internal_prefixes
+                }
+                vlans {
+                    internal
+                }
+            }
+        }
+        smb_from_vpn_to_servers {
+            action accept
+            ip-protocol tcp
+            log yes
+            destination {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                ports {
+                    microsoft-ds { }
+                    netbios-ssn { }
+                }
+            }
+            source {
+                address-lists {
+                    vpn_prefixes
+                }
+                vlans {
+                    vpn
+                }
+            }
+        }
+        smb_from_external_to_servers {
+            action accept
+            ip-protocol tcp
+            log yes
+            destination {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                ports {
+                    microsoft-ds { }
+                    netbios-ssn { }
+                }
+            }
+            source {
+                address-lists {
+                    external_prefixes
+                }
+                vlans {
+                    external 
+                }
+            }
+        }
+        smb_from_servers_to_external {
+            action accept
+            log yes
+            destination {
+                address-lists {
+                    external_prefixes
+                }
+            }
+            source {
+                address-lists {
+                    smb_servers_prefixes
+                }
+                vlans {
+                     servers
+                }
+            }
+        }
+    }
+} }
+
+
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __forwarding_vlans__ {${::var__forwarding_vlans}} __fw_enforced_staged_policy__ {${::var__fw_enforced_staged_policy}} __fwal__external_prefixes__ 255.255.255.255/32 __fwal__internal_prefixes__ 255.255.255.255/32 __fwal__smb_servers_prefixes__ 255.255.255.255/32 __fwal__vpn_prefixes__ 255.255.255.255/32 __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/demo.firewall.v1.1.1.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/demo.firewall.v1.1.1.cfg
+
+
+
+
+
+
+                if {[string length ${::fwal__external_prefixes}] > 0} {
+                   set cmd "tmsh::modify security firewall address-list external_prefixes { addresses replace-all-with { ${::fwal__external_prefixes} } }"
+                   puts "$cmd"
+                   eval $cmd
+                }
+                if {[string length ${::fwal__internal_prefixes}] > 0} {
+                   set cmd "tmsh::modify security firewall address-list internal_prefixes { addresses replace-all-with { ${::fwal__internal_prefixes} } }"
+                   puts "$cmd"
+                   eval $cmd
+                }
+                if {[string length ${::fwal__smb_servers_prefixes}] > 0} {
+                   set cmd "tmsh::modify security firewall address-list smb_servers_prefixes { addresses replace-all-with { ${::fwal__smb_servers_prefixes} } }"
+                   puts "$cmd"
+                   eval $cmd
+                }
+                if {[string length ${::fwal__vpn_prefixes}] > 0} {
+                   set cmd "tmsh::modify security firewall address-list vpn_prefixes { addresses replace-all-with { ${::fwal__vpn_prefixes} } }"
+                   puts "$cmd"
+                   eval $cmd
+                }
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string forwarding_vlans display "xxlarge"
+                        string fw_enforced_staged_policy default "fw-enforced-policy" display "xxlarge" 
+                }
+
+                section fwal {
+                        string external_prefixes display "xxlarge"
+                        string internal_prefixes display "xxlarge"
+                        string smb_servers_prefixes display "xxlarge"
+                        string vpn_prefixes display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.forwarding_vlans "VLANs where this Firewall service is listening"
+                        var.fw_enforced_staged_policy "policy status, either fw-enforced-policy or fw-staged-policy"
+
+                        fwal "Firewall address lists"
+                        fwal.external_prefixes "Prefixes of external networks (typically 0.0.0.0/0)"
+                        fwal.internal_prefixes "Prefixes of internal networks"
+                        fwal.smb_servers_prefixes "Prefixes of SMB servers"
+                        fwal.vpn_prefixes "Prefixes of VPN networks"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+    description "iApp demo.firewall.v1.1.1 generated with tmsh2iapp 20180601.3"
+
+}

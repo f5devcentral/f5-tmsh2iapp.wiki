@@ -9,7 +9,8 @@ sys application template demo.dos.v1.0.0 {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,52 @@ sys application template demo.dos.v1.0.0 {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__access_link_bw}]} { puts "> __access_link_bw__ >${::var__access_link_bw}<"
+ }
+                if {[info exists {::var__allow_advertisement}]} { puts "> __allow_advertisement__ >${::var__allow_advertisement}<"
+ }
+                if {[info exists {::var__auto_blacklisting}]} { puts "> __auto_blacklisting__ >${::var__auto_blacklisting}<"
+ }
+                if {[info exists {::var__bad_actor}]} { puts "> __bad_actor__ >${::var__bad_actor}<"
+ }
+                if {[info exists {::var__blacklist_detection_seconds}]} { puts "> __blacklist_detection_seconds__ >${::var__blacklist_detection_seconds}<"
+ }
+                if {[info exists {::var__blacklist_duration}]} { puts "> __blacklist_duration__ >${::var__blacklist_duration}<"
+ }
+                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<"
+ }
+                if {[info exists {::var__ipintelligence_dflt_action}]} { puts "> __ipintelligence_dflt_action__ >${::var__ipintelligence_dflt_action}<"
+ }
+                if {[info exists {::var__per_source_ip_detection_pps}]} { puts "> __per_source_ip_detection_pps__ >${::var__per_source_ip_detection_pps}<"
+ }
+                if {[info exists {::var__per_source_ip_limit_pps}]} { puts "> __per_source_ip_limit_pps__ >${::var__per_source_ip_limit_pps}<"
+ }
+                if {[info exists {::var__rate_increase}]} { puts "> __rate_increase__ >${::var__rate_increase}<"
+ }
+                if {[info exists {::var__rate_limit}]} { puts "> __rate_limit__ >${::var__rate_limit}<"
+ }
+                if {[info exists {::var__rate_threshold}]} { puts "> __rate_threshold__ >${::var__rate_threshold}<"
+ }
+                puts ">>> pool member variables"
+                puts "> __pm__fw_syslog_servers__ >${::pm__fw_syslog_servers}<"
+                if {[info exists {::pm__fw_syslog_servers_properties}]} { puts "> __pm__fw_syslog_servers__ properties >${::pm__fw_syslog_servers_properties}<" }
+
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 
@@ -435,6 +476,8 @@ security dos profile custom_dos_profile {
     }
     whitelist none
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __access_link_bw__ {${::var__access_link_bw}} __allow_advertisement__ {${::var__allow_advertisement}} __auto_blacklisting__ {${::var__auto_blacklisting}} __bad_actor__ {${::var__bad_actor}} __blacklist_detection_seconds__ {${::var__blacklist_detection_seconds}} __blacklist_duration__ {${::var__blacklist_duration}} __forwarding_vlans__ {${::var__forwarding_vlans}} __ipintelligence_dflt_action__ {${::var__ipintelligence_dflt_action}} __per_source_ip_detection_pps__ {${::var__per_source_ip_detection_pps}} __per_source_ip_limit_pps__ {${::var__per_source_ip_limit_pps}} __rate_increase__ {${::var__rate_increase}} __rate_limit__ {${::var__rate_limit}} __rate_threshold__ {${::var__rate_threshold}} __pm__fw_syslog_servers__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/demo.dos.v1.0.0.cfg "w"]
@@ -469,7 +512,7 @@ security dos profile custom_dos_profile {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -521,5 +564,6 @@ security dos profile custom_dos_profile {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp demo.dos.v1.0.0 generated with tmsh2iapp 20180601.3"
 
 }

@@ -1,0 +1,243 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template web_frontends_nolabels {
+
+    actions {
+        definition {
+
+            implementation {
+
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+
+
+
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__vs_address}]} { puts "> __vs_address__ >${::var__vs_address}<"
+ }
+                puts ">>> pool member variables"
+                puts "> __pm__apache_servers_for_http__ >${::pm__apache_servers_for_http}<"
+                if {[info exists {::pm__apache_servers_for_http_properties}]} { puts "> __pm__apache_servers_for_http__ properties >${::pm__apache_servers_for_http_properties}<" }
+
+                puts "> __pm__apache_servers_for_https__ >${::pm__apache_servers_for_https}<"
+                if {[info exists {::pm__apache_servers_for_https_properties}]} { puts "> __pm__apache_servers_for_https__ properties >${::pm__apache_servers_for_https_properties}<" }
+
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
+                set cfg { 
+ltm pool apache_servers_for_http {
+    __pm__apache_servers_for_http__
+    monitor http 
+}
+
+ltm pool apache_servers_for_https {
+    __pm__apache_servers_for_https__
+    monitor http
+}
+
+ltm rule disable_compression {
+when HTTP_REQUEST {
+	if { [class match [IP::client_addr] equals "local_departments" ] } {
+		COMPRESS::disable
+	}
+}
+}
+
+ltm data-group internal local_departments {
+    records {
+        10.0.1.0/24 {
+            data finance
+        }
+        10.0.2.0/24 {
+            data it
+        }
+        10.0.3.0/24 {
+            data engineering
+        }
+    }
+    type ip
+}
+
+ltm virtual vip_apache {
+    destination __vs_address__:80
+    description "HTTP virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_http
+    profiles {
+        httpcompression { }
+        custom-tcp-lan-optimized {
+            context serverside
+        }
+        custom-tcp-wan-optimized {
+            context clientside
+        }
+        custom-http-frontends { }
+    }
+    rules {
+        disable_compression
+    }
+    source 0.0.0.0/0
+    translate-address enabled
+    translate-port enabled
+}
+
+ltm virtual vip_apache-ssl {
+    destination __vs_address__:443
+    description "HTTPS virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_https
+    profiles {
+        httpcompression { }
+        custom-tcp-lan-optimized {
+            context serverside
+        }
+        custom-tcp-wan-optimized {
+            context clientside
+        }
+        custom-http-frontends { }
+    }
+    rules {
+        disable_compression
+    }
+    source 0.0.0.0/0
+    source-address-translation {
+        type automap
+    }
+    translate-address enabled
+    translate-port enabled
+}
+
+ltm profile http custom-http-frontends {
+    defaults-from http
+    enforcement {
+        max-header-count 64
+        max-header-size 32768
+        unknown-method reject
+    }
+    insert-xforwarded-for enabled
+    proxy-type reverse
+    server-agent-name MyCompany.com
+}
+ltm profile tcp custom-tcp-lan-optimized {
+    defaults-from tcp-lan-optimized
+}
+ltm profile tcp custom-tcp-wan-optimized {
+    congestion-control westwood
+    defaults-from tcp-wan-optimized
+    early-retransmit enabled
+    ecn enabled
+    fast-open enabled
+    syn-max-retrans 5
+} }
+
+
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __vs_address__ {${::var__vs_address}} __pm__apache_servers_for_http__ {} __pm__apache_servers_for_https__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/web_frontends_nolabels.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/web_frontends_nolabels.cfg
+
+
+                if {([info exists {::pm__apache_servers_for_http}]) && ([string length ${::pm__apache_servers_for_http}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__apache_servers_for_http}] == -1)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_http { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__apache_servers_for_http}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_http { members replace-all-with { ${::pm__apache_servers_for_http} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__apache_servers_for_http_properties}]) && ([string length ${::pm__apache_servers_for_http_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_http { members modify { all { ${::pm__apache_servers_for_http_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+                if {([info exists {::pm__apache_servers_for_https}]) && ([string length ${::pm__apache_servers_for_https}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__apache_servers_for_https}] == -1)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_https { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__apache_servers_for_https}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_https { members replace-all-with { ${::pm__apache_servers_for_https} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__apache_servers_for_https_properties}]) && ([string length ${::pm__apache_servers_for_https_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_https { members modify { all { ${::pm__apache_servers_for_https_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string vs_address display "xxlarge"
+                }
+
+                section pm {
+                        string apache_servers_for_http display "xxlarge"
+                        string apache_servers_for_http_properties display "xxlarge"
+                        string apache_servers_for_https display "xxlarge"
+                        string apache_servers_for_https_properties display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.vs_address "__var__vs_address__"
+
+                        pm "Pool members"
+                        pm.apache_servers_for_http "__pm__apache_servers_for_http__"
+                        pm.apache_servers_for_http_properties "Properties for __pm__apache_servers_for_http__"
+                        pm.apache_servers_for_https "__pm__apache_servers_for_https__"
+                        pm.apache_servers_for_https_properties "Properties for __pm__apache_servers_for_https__"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+    description "iApp web_frontends_nolabels generated with tmsh2iapp 20180601.3"
+
+}

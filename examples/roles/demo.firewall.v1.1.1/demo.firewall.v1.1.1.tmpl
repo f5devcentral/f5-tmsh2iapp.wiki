@@ -9,7 +9,8 @@ sys application template demo.firewall.v1.1.1 {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,35 @@ sys application template demo.firewall.v1.1.1 {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<"
+ }
+                if {[info exists {::var__fw_enforced_staged_policy}]} { puts "> __fw_enforced_staged_policy__ >${::var__fw_enforced_staged_policy}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                if {[info exists {::fwal__external_prefixes}]} { puts "> __fwal__external_prefixes__ >${::fwal__external_prefixes}<"
+ }
+                if {[info exists {::fwal__internal_prefixes}]} { puts "> __fwal__internal_prefixes__ >${::fwal__internal_prefixes}<"
+ }
+                if {[info exists {::fwal__smb_servers_prefixes}]} { puts "> __fwal__smb_servers_prefixes__ >${::fwal__smb_servers_prefixes}<"
+ }
+                if {[info exists {::fwal__vpn_prefixes}]} { puts "> __fwal__vpn_prefixes__ >${::fwal__vpn_prefixes}<"
+ }
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 ltm virtual forwarding-firewall {
@@ -155,6 +179,8 @@ security firewall policy demo_policy {
         }
     }
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __forwarding_vlans__ {${::var__forwarding_vlans}} __fw_enforced_staged_policy__ {${::var__fw_enforced_staged_policy}} __fwal__external_prefixes__ 255.255.255.255/32 __fwal__internal_prefixes__ 255.255.255.255/32 __fwal__smb_servers_prefixes__ 255.255.255.255/32 __fwal__vpn_prefixes__ 255.255.255.255/32 __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/demo.firewall.v1.1.1.cfg "w"]
@@ -195,7 +221,7 @@ security firewall policy demo_policy {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -229,5 +255,6 @@ security firewall policy demo_policy {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp demo.firewall.v1.1.1 generated with tmsh2iapp 20180601.3"
 
 }

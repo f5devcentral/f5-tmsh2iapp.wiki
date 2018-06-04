@@ -9,7 +9,8 @@ sys application template ltm_policy {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,33 @@ sys application template ltm_policy {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__virtual_address}]} { puts "> __virtual_address__ >${::var__virtual_address}<"
+ }
+                if {[info exists {::var__virtual_port}]} { puts "> __virtual_port__ >${::var__virtual_port}<"
+ }
+                puts ">>> pool member variables"
+                puts "> __pm__pool1__ >${::pm__pool1}<"
+                if {[info exists {::pm__pool1_properties}]} { puts "> __pm__pool1__ properties >${::pm__pool1_properties}<" }
+
+                puts "> __pm__pool2__ >${::pm__pool2}<"
+                if {[info exists {::pm__pool2_properties}]} { puts "> __pm__pool2__ properties >${::pm__pool2_properties}<" }
+
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 
@@ -43,6 +65,8 @@ ltm pool pool2 {
 
 
  }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__pool1__ {} __pm__pool2__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/ltm_policy.cfg "w"]
@@ -76,6 +100,8 @@ ltm virtual test-virtual {
     translate-address enabled
     translate-port enabled
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__pool1__ {} __pm__pool2__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/ltm_policy.cfg "w"]
@@ -124,7 +150,7 @@ ltm virtual test-virtual {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -158,5 +184,6 @@ ltm virtual test-virtual {
             role-acl { admin manager resource-admin }
         }
     }
+    description "Sample iApp"
 
 }

@@ -9,7 +9,8 @@ sys application template AFM_for_ITC {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,25 @@ sys application template AFM_for_ITC {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type nofolder is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type nofolder is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
                 tmsh::cd ".."
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__nat_subnet}]} { puts "> __nat_subnet__ >${::var__nat_subnet}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 ltm global-settings general {
@@ -174,6 +188,8 @@ security nat source-translation CGNAT-NFV {
     }
     type dynamic-pat
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __nat_subnet__ {${::var__nat_subnet}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/AFM_for_ITC.cfg "w"]
@@ -194,7 +210,7 @@ security nat source-translation CGNAT-NFV {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -213,5 +229,6 @@ security nat source-translation CGNAT-NFV {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp AFM_for_ITC generated with tmsh2iapp 20180601.3"
 
 }

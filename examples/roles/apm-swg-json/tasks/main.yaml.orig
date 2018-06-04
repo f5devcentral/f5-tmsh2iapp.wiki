@@ -1,0 +1,63 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file apm-swg-json.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'apm-swg-json.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp apm-swg-json
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-apm-swg-json"
+    template: apm-swg-json
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+#         - name: "var__allowed_categories"
+#           value: [ 'Training_and_Tools' ]
+#         - name: "var__blocked_categories"
+#           value: [ '/Common/Advanced_Malware_Command_and_Control', '/Common/Advanced_Malware_Payloads' ]
+#         - name: "var__confirmed_categories"
+#           value: [ '/Common/Abused_Drugs', '/Common/Adult_Content', '/Common/Adult_Material' ]
+         - name: "pm__syslog_pool"
+           value: "1.2.3.4:80"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp apm-swg-json
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "{{ test-apm-swg-json }}"
+    template: apm-swg-json
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file apm-swg-json.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'apm-swg-json.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

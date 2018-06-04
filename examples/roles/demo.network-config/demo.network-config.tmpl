@@ -9,7 +9,8 @@ sys application template demo.network-config {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,33 @@ sys application template demo.network-config {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__inbound_address}]} { puts "> __inbound_address__ >${::var__inbound_address}<"
+ }
+                if {[info exists {::var__inbound_interface}]} { puts "> __inbound_interface__ >${::var__inbound_interface}<"
+ }
+                if {[info exists {::var__mtu}]} { puts "> __mtu__ >${::var__mtu}<"
+ }
+                if {[info exists {::var__outbound_address}]} { puts "> __outbound_address__ >${::var__outbound_address}<"
+ }
+                if {[info exists {::var__outbound_interface}]} { puts "> __outbound_interface__ >${::var__outbound_interface}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 net vlan service-chain-01 {
@@ -53,6 +75,8 @@ net self service-chain-01-ext-subnet {
     address __outbound_address__ 
     vlan @service_folder/service-chain-01-ext
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __inbound_address__ {${::var__inbound_address}} __inbound_interface__ {${::var__inbound_interface}} __mtu__ {${::var__mtu}} __outbound_address__ {${::var__outbound_address}} __outbound_interface__ {${::var__outbound_interface}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/demo.network-config.cfg "w"]
@@ -73,7 +97,7 @@ net self service-chain-01-ext-subnet {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -100,5 +124,6 @@ net self service-chain-01-ext-subnet {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp demo.network-config generated with tmsh2iapp 20180601.3"
 
 }

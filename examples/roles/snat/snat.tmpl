@@ -9,7 +9,8 @@ sys application template snat {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,12 +23,27 @@ sys application template snat {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__snat_origins}]} { puts "> __snat_origins__ >${::var__snat_origins}<"
+ }
+                if {[info exists {::var__snatpool_members}]} { puts "> __snatpool_members__ >${::var__snatpool_members}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 ltm snatpool my_snatpool {
@@ -43,6 +59,8 @@ ltm snat my_snat {
 
     snatpool my_snatpool
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __snat_origins__ {${::var__snat_origins}} __snatpool_members__ {${::var__snatpool_members}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/snat.cfg "w"]
@@ -63,7 +81,7 @@ ltm snat my_snat {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -84,5 +102,6 @@ ltm snat my_snat {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp snat generated with tmsh2iapp 20180601.3"
 
 }

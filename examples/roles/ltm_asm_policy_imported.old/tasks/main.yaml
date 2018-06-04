@@ -1,0 +1,45 @@
+
+---
+
+
+## Deploy section
+
+- name: Upload the data file into /tmp
+  copy:
+    src: "roles/ltm_asm_policy_imported/test_policy_template.xml"
+    dest: "/tmp/test_policy_template.xml"
+    mode: 0600
+
+- name: Add to the BIG-IP library the iApp file ltm_asm_policy_imported.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'ltm_asm_policy_imported.tmpl') }}"
+    # force: <true|false>
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp ltm_asm_policy_imported
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-ltm_asm_policy_imported"
+    template: ltm_asm_policy_imported
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__my_asm_policy"
+           value: "test-asm"
+         - name: "var__my_asm_policy_import"
+           value: "file:///tmp/test_policy_template.xml"
+         - name: "var__virtual_address"
+           value: "1.2.3.4"
+         - name: "var__virtual_port"
+           value: "80"
+         - name: "pm__virtual_asm"
+           value: "2.2.2.1:80 2.2.2.2:80"
+  tags:
+    - add
+

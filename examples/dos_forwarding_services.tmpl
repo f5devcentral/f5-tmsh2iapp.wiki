@@ -1,0 +1,202 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template dos_forwarding_services {
+
+    actions {
+        definition {
+
+            implementation {
+
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+
+
+
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__listener_vlans}]} { puts "> __listener_vlans__ >${::var__listener_vlans}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
+                set cfg { 
+ltm eviction-policy custom-eviction-policy {
+    slow-flow {
+        enabled true
+        grace-period 15
+        maximum 30
+        threshold-bps 100
+        throttling enabled
+    }
+    strategies {
+        bias-bytes {
+            enabled false
+        }
+        bias-fast {
+            enabled false
+        }
+        bias-idle {
+            enabled true
+        }
+        bias-oldest {
+            enabled false
+        }
+        bias-slow {
+            delay 15
+            enabled true
+        }
+        low-priority-geographies {
+            enabled false
+        }
+        low-priority-port {
+            enabled true
+            ports {
+                icmp {
+                    port-number 1
+                    protocol any
+                }
+                igmp {
+                    port-number 2
+                    protocol any
+                }
+            }
+        }
+        low-priority-route-domain {
+            enabled false
+        }
+        low-priority-virtual-server {
+            enabled false
+        }
+    }
+}
+
+ltm profile fastl4 custom-fastL4 {
+    defaults-from fastL4
+    idle-timeout 60
+    loose-close enabled
+    loose-initialization enabled
+    reset-on-timeout disabled
+}
+
+ltm profile udp custom-udp {
+    defaults-from udp
+    proxy-mss disabled
+}
+
+ltm profile dns custom-dns {
+    defaults-from dns
+    dns-security custom-dns-sec-profile
+    enable-dns-firewall yes
+    dns64 disabled
+    enable-cache no
+    enable-dns-express no
+    enable-dnssec no
+    enable-gtm no
+    unhandled-query-action allow
+    use-local-bind no
+}
+
+security dns profile custom-dns-sec-profile { }
+
+ltm virtual forward-udp-dns {
+    destination 0.0.0.0:53
+    flow-eviction-policy custom-eviction-policy
+    ip-protocol udp
+    mask 0.0.0.0
+    profiles {
+        custom-dns { }
+        custom-udp { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __listener_vlans__
+    }
+    vlans-enabled
+}
+
+ltm virtual forward-ip {
+    destination 0.0.0.0:0
+    flow-eviction-policy custom-eviction-policy
+    ip-forward
+    mask any
+    profiles {
+        custom-fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans {
+        __listener_vlans__
+    }
+    vlans-enabled
+} }
+
+
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __listener_vlans__ {${::var__listener_vlans}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/dos_forwarding_services.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/dos_forwarding_services.cfg
+
+
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string listener_vlans display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.listener_vlans "__var__listener_vlans__"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+    description "iApp dos_forwarding_services generated with tmsh2iapp 20180601.3"
+
+}

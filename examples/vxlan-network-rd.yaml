@@ -1,0 +1,43 @@
+
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: "%%servicename%%"
+  namespace: "%%namespace%%"
+  labels:
+    f5type: virtual-server
+data:
+  # schema v.0.1.4 is required as of k8s-bigip-ctlr v1.3.0
+  schema: "f5schemadb://bigip-virtual-server_v0.1.4.json"
+  data: |
+    {
+      "virtualServer": {
+        "backend": {
+          "serviceName": "%%backend-servicename%%",
+          "servicePort": "%%backend-serviceport%%"
+        },
+        "frontend": {
+          "partition": "%%partition%%",
+          "iapp": "/Common/vxlan-network-rd",
+          "iappPoolMemberTable": {
+            "name": "pool__members",
+            "columns": [
+                {"name": "addr", "kind": "IPAddress"},
+                {"name": "port", "kind": "Port"},
+                {"name": "connection_limit", "value": "0"}
+            ]
+          },
+          "iappOptions": {
+            "description": "iApp vxlan-network-rd generated with tmsh2iapp 20180601.1",
+            "trafficGroup": "/Common/traffic-group-1"
+          },
+          "iappVariables": {
+            "var__vxlanid": "%%var__vxlanid%%",
+            "local__bigip_names": "%%local__bigip_names%%",
+            "local__bigip_provider_ip": "%%local__bigip_provider_ip%%",
+            "local__self_vxlan": "%%local__self_vxlan%%"
+          }
+        }
+      }
+    }

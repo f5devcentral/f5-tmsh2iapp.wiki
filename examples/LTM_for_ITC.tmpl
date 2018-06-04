@@ -1,0 +1,195 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template LTM_for_ITC {
+
+    actions {
+        definition {
+
+            implementation {
+
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+
+
+
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                puts ">>> pool member variables"
+                puts "> __pm__pool_AFM__ >${::pm__pool_AFM}<"
+                if {[info exists {::pm__pool_AFM_properties}]} { puts "> __pm__pool_AFM__ properties >${::pm__pool_AFM_properties}<" }
+
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
+                set cfg { 
+ltm persistence source-addr nfv_persist {
+    defaults-from source_addr
+    hash-algorithm default
+    match-across-pools enabled
+    match-across-services enabled
+    match-across-virtuals enabled
+}
+ltm pool pool_AFM {
+    __pm__pool_AFM__
+    monitor gateway_icmp 
+}
+ltm profile fastl4 nfv_fastL4 {
+    defaults-from fastL4
+    loose-close enabled
+    loose-initialization enabled
+    reset-on-timeout disabled
+}
+ltm virtual catchall_vs {
+    destination ltm_sync_partition/0.0.0.0:any
+    mask any
+        persist {
+        nfv_persist {
+            default yes
+        }
+    }
+    pool pool_AFM
+    profiles {
+        nfv_fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vs-index 6
+}
+ltm virtual http_vs {
+    destination ltm_sync_partition/0.0.0.0:http
+    ip-protocol tcp
+    mask any
+        persist {
+        nfv_persist {
+            default yes
+        }
+    }
+    pool pool_AFM
+    profiles {
+        nfv_fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vs-index 2
+}
+ltm virtual https_vs {
+    destination ltm_sync_partition/0.0.0.0:https
+    ip-protocol tcp
+    mask any
+        persist {
+        nfv_persist {
+            default yes
+        }
+    }
+    pool pool_AFM
+    profiles {
+        nfv_fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vs-index 3
+}
+ltm virtual quic_vs {
+    destination ltm_sync_partition/0.0.0.0:https
+    ip-protocol udp
+    mask any
+        persist {
+        nfv_persist {
+            default yes
+        }
+    }
+    pool pool_AFM
+    profiles {
+        udp { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vs-index 4
+} }
+
+
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __pm__pool_AFM__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/LTM_for_ITC.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/LTM_for_ITC.cfg
+
+
+                if {([info exists {::pm__pool_AFM}]) && ([string length ${::pm__pool_AFM}] > 0)} {
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__pool_AFM}] == -1)} {
+                      set cmd "tmsh::modify ltm pool pool_AFM { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__pool_AFM}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool pool_AFM { members replace-all-with { ${::pm__pool_AFM} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__pool_AFM_properties}]) && ([string length ${::pm__pool_AFM_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool pool_AFM { members modify { all { ${::pm__pool_AFM_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section pm {
+                        string pool_AFM display "xxlarge"
+                        string pool_AFM_properties display "xxlarge"
+                }
+
+                text {
+
+                        pm "Pool members"
+                        pm.pool_AFM "Gi FW - AFM pool members"
+                        pm.pool_AFM_properties "Properties for Gi FW - AFM pool members"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+    description "iApp LTM_for_ITC generated with tmsh2iapp 20180601.3"
+
+}

@@ -1,15 +1,15 @@
 @label(__local__bigip_provider_ip__): IP address of the provider interface
 @label(__local__self_vxlan__): IP address with prefix of the self interface connected to the VxLAN
 @label(__vxlanid__): VxLAN ID of the default-route network
-@label(__tgid__): Traffic Group ID
+@option(iapp-type): nofolder
 
 net fdb tunnel vxlan-__vxlanid__ {
     records {
         02:00:17:69:d6:f2 {
-            endpoint 10.105.214.2
+            endpoint 10.105.212.202
         }
         02:00:17:69:d6:f3 {
-            endpoint 10.105.214.3
+            endpoint 10.105.212.203
         }
         02:00:17:69:d6:f5 {
             endpoint __local__bigip_provider_ip__
@@ -20,7 +20,7 @@ net fdb tunnel vxlan-__vxlanid__ {
 net tunnels tunnel vxlan-__vxlanid__ {
     key __vxlanid__
     local-address __local__bigip_provider_ip__
-    profile /Common/vxlan_ovs
+    profile /Common/vxlan-ovsdb-multipoint
 }
 
 net route-domain vxlan-__vxlanid__ {

@@ -9,7 +9,8 @@ sys application template virtual-ilx-workspace {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,13 +23,30 @@ sys application template virtual-ilx-workspace {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd";
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 
 
                 tmsh::create ilx workspace ${::var__workspace} from-uri ${::var__workspace_import}
 
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__vs_addr}]} { puts "> __vs_addr__ >${::var__vs_addr}<"
+ }
+                if {[info exists {::var__vs_port}]} { puts "> __vs_port__ >${::var__vs_port}<"
+ }
+                if {[info exists {::var__workspace}]} { puts "> __workspace__ >${::var__workspace}<"
+ }
+                puts ">>> pool member variables"
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
 
                 set cfg { 
 
@@ -44,6 +62,8 @@ ltm profile one-connect custom-oneconnect {
 }
 
  }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __vs_addr__ {${::var__vs_addr}} __vs_port__ {${::var__vs_port}} __workspace__ {${::var__workspace}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/virtual-ilx-workspace.cfg "w"]
@@ -89,6 +109,8 @@ ltm virtual virtual-ilx {
     }
     vlans-disabled
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __vs_addr__ {${::var__vs_addr}} __vs_port__ {${::var__vs_port}} __workspace__ {${::var__workspace}} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/virtual-ilx-workspace.cfg "w"]
@@ -109,7 +131,7 @@ ltm virtual virtual-ilx {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.2"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -134,5 +156,6 @@ ltm virtual virtual-ilx {
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp virtual-ilx-workspace generated with tmsh2iapp 20180601.3"
 
 }

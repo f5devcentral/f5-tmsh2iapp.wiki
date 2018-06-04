@@ -1,5 +1,6 @@
 @option(iapp-type): service
 
+@iapp(description): "Sample iApp"
 @label(__pm__pool1__): Pool members for pool1
 @label(__pm__pool2__): Pool members for pool2
 @label(__virtual_address__): IP address of the VIP

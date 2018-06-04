@@ -9,7 +9,8 @@ sys application template ltm_asm_policy_imported {
 
             implementation {
 
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.1"
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -22,7 +23,7 @@ sys application template ltm_asm_policy_imported {
                    set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
                 }
   
-                puts "The iApp of type service-disable-strict-updates is being instantiated in @partition $partition, @defaultrd is $defaultrd"';
+                puts "The iApp of type service-disable-strict-updates is being instantiated in @partition $partition, @defaultrd is $defaultrd"
 
 
 # Modified from appsvcs_integration_v2.0.tmpl
@@ -32,7 +33,7 @@ sys application template ltm_asm_policy_imported {
 #        msg = The message to log
 #        level = Integer indicated the log level for this message
 proc debug { headers msg level } {
-    set systemTime [clock seconds]
+   set systemTime [clock seconds]
     set brackets ""
     if { [llength $headers] > 0 } {
       set brackets [format "\[%s\]" [join $headers "\]\["]]
@@ -79,11 +80,33 @@ proc curl_save_file { url filename {error_exit 1}} {
                 tmsh::modify asm policy ${::var__my_asm_policy} active
 
 
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__my_asm_policy}]} { puts "> __my_asm_policy__ >${::var__my_asm_policy}<"
+ }
+                if {[info exists {::var__virtual_address}]} { puts "> __virtual_address__ >${::var__virtual_address}<"
+ }
+                if {[info exists {::var__virtual_port}]} { puts "> __virtual_port__ >${::var__virtual_port}<"
+ }
+                puts ">>> pool member variables"
+                puts "> __pm__virtual_asm__ >${::pm__virtual_asm}<"
+                if {[info exists {::pm__virtual_asm_properties}]} { puts "> __pm__virtual_asm__ properties >${::pm__virtual_asm_properties}<" }
+
+                puts ">>> data record variables"
+puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
                 set cfg { 
 asm policy __my_asm_policy__ {
 }
 
  }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __my_asm_policy__ {${::var__my_asm_policy}} __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__virtual_asm__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/ltm_asm_policy_imported.cfg "w"]
@@ -122,6 +145,8 @@ ltm virtual virtual_asm {
     translate-address enabled
     translate-port enabled
 } }
+
+
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __my_asm_policy__ {${::var__my_asm_policy}} __virtual_address__ {${::var__virtual_address}} __virtual_port__ {${::var__virtual_port}} __pm__virtual_asm__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
                 set fileId [open /var/tmp/ltm_asm_policy_imported.cfg "w"]
@@ -161,7 +186,7 @@ set cmd "tmsh::modify sys application service $tmsh::app_name strict-updates dis
                    puts "$cmd"
                    eval $cmd
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180525.1"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
             }
     
             presentation {
@@ -195,5 +220,6 @@ set cmd "tmsh::modify sys application service $tmsh::app_name strict-updates dis
             role-acl { admin manager resource-admin }
         }
     }
+    description "iApp ltm_asm_policy_imported generated with tmsh2iapp 20180601.3"
 
 }

@@ -1,0 +1,44 @@
+
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: %%servicename%%
+  namespace: %%namespace%%
+  labels:
+    f5type: virtual-server
+data:
+  # schema v.0.1.4 is required as of k8s-bigip-ctlr v1.3.0
+  schema: "f5schemadb://bigip-virtual-server_v0.1.4.json"
+  data: |
+    {
+      "virtualServer": {
+        "backend": {
+          "serviceName": "%%backend-servicename%%",
+          "servicePort": "%%backend-serviceport%%"
+        },
+        "frontend": {
+          "partition": "%partition%%",
+          "iapp": "/Common/ltm_policy",
+          "iappPoolMemberTable": {
+            "name": "pool__members",
+            "columns": [
+                {"name": "addr", "kind": "IPAddress"},
+                {"name": "port", "kind": "Port"},
+                {"name": "connection_limit", "value": "0"}
+            ]
+          },
+          "iappOptions": {
+            "description": "iApp ltm_policy generated with tmsh2iapp 20180601.1",
+            "trafficGroup": "/Common/traffic-group-1"
+          },
+          "iappVariables": {
+            "var__virtual_address": "%%var__virtual_address%%",
+            "var__virtual_port": "%%var__virtual_port%%",
+            "pm__pool1": "%%pm__pool1%%",
+            "pm__pool1_properties": "%%pm__pool1_properties%%",
+            "pm__pool2": "%%pm__pool2%%",
+            "pm__pool2_properties": "%%pm__pool2_properties%%",
+          }
+        }
+      }

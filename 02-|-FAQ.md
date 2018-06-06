@@ -60,7 +60,34 @@ Check if the .t2i or .tmpl file have `DOS CR` characters in them.
 
 * **My iApp doesn't instantiate, where I should look?**
 
-If you find an error like `... script did not successfully complete ... while executing tmsh::load sys config merge file ...` you can inspect the resulting configuration by checking the indicated .cfg file. It is not removed after the iApp is loaded. 
+Typically the error returned by the iApp instantiation should provide enough information
 
-In any case, please open an issue in this page and report the problem with the .t2i and the version of tmsh2iapp that you are using.
+If the problem is in the parametrized configuration (variable's values filled in) when being loaded you will find an error like `... script did not successfully complete ... while executing tmsh::load sys config merge file ...` you can inspect the resulting configuration by checking the indicated .cfg file. This file is not removed allowing inspection. 
+
+You can check what the iApp is doing internally by inspecting the iApp framework's log file /var/tmp/scriptd.out. It will look like something like:
+
+```
+################################################################################################################
+Starting iApp test-dynamic_internal_data_group_json.app generated with tmsh2iapp version 20180604.3
+The iApp of type service is being instantiated in @partition /Common, @defaultrd is 0
+Dumping values passed to iApp variables
+>>> regular variables
+>>> pool member variables
+>>> data record variables
+> __dr__url_filtering__ >['key1 { data value1 }', 'key2 { data value2 }', 'key3 { data value3 }']<
+>>> firewall address list variables
+>>> firewall port list variables
+>>> url match category list variables
+>>> url nomatch category list variables
+>>> iworkflow variables
+End of dumping values passed to iApp variables
+Loading configuration...
+  /var/tmp/dynamic_internal_data_group_json.cfg
+jsonlist2txt: processing >['key1 { data value1 }', 'key2 { data value2 }', 'key3 { data value3 }']<
+jsonlist2txt: output >key1 { data value1 } key2 { data value2 } key3 { data value3 }<
+tmsh::modify ltm data-group internal url_filtering records { replace-all-with { key1 { data value1 } key2 { data value2 } key3 { data value3 } } }
+Finished iApp test-dynamic_internal_data_group_json.app generated with tmsh2iapp version 20180604.3
+```
+
+In any case, please open an issue in this page and report the problem with the .t2i and the /var/tmp/scriptd.out files.
 

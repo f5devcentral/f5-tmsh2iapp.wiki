@@ -10,7 +10,7 @@ sys application template ClearPass_NAC_v2 {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,36 +32,37 @@ sys application template ClearPass_NAC_v2 {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__api_enabledon_vlans}]} { puts "> __api_enabledon_vlans__ >${::var__api_enabledon_vlans}<"
- }
-                if {[info exists {::var__api_entry_lifetime}]} { puts "> __api_entry_lifetime__ >${::var__api_entry_lifetime}<"
- }
-                if {[info exists {::var__api_entry_timeout}]} { puts "> __api_entry_timeout__ >${::var__api_entry_timeout}<"
- }
-                if {[info exists {::var__api_ipaddr}]} { puts "> __api_ipaddr__ >${::var__api_ipaddr}<"
- }
-                if {[info exists {::var__api_irule_debugging}]} { puts "> __api_irule_debugging__ >${::var__api_irule_debugging}<"
- }
-                if {[info exists {::var__enforcement_ip_enabledon_vlans}]} { puts "> __enforcement_ip_enabledon_vlans__ >${::var__enforcement_ip_enabledon_vlans}<"
- }
-                if {[info exists {::var__enforcement_ip_snat}]} { puts "> __enforcement_ip_snat__ >${::var__enforcement_ip_snat}<"
- }
-                if {[info exists {::var__enforcement_irule_debugging}]} { puts "> __enforcement_irule_debugging__ >${::var__enforcement_irule_debugging}<"
- }
-                if {[info exists {::var__enforcement_tcp_enabledon_vlans}]} { puts "> __enforcement_tcp_enabledon_vlans__ >${::var__enforcement_tcp_enabledon_vlans}<"
- }
-                if {[info exists {::var__enforcement_tcp_snat}]} { puts "> __enforcement_tcp_snat__ >${::var__enforcement_tcp_snat}<"
- }
-                if {[info exists {::var__enforcement_udp_enabledon_vlans}]} { puts "> __enforcement_udp_enabledon_vlans__ >${::var__enforcement_udp_enabledon_vlans}<"
- }
-                if {[info exists {::var__enforcement_udp_snat}]} { puts "> __enforcement_udp_snat__ >${::var__enforcement_udp_snat}<"
- }
+                if {[info exists {::var__api_enabledon_vlans}]} { puts "> __api_enabledon_vlans__ >${::var__api_enabledon_vlans}<" } else { puts "> __api_enabledon_vlans__ is undefined" }
+
+                if {[info exists {::var__api_entry_lifetime}]} { puts "> __api_entry_lifetime__ >${::var__api_entry_lifetime}<" } else { puts "> __api_entry_lifetime__ is undefined" }
+
+                if {[info exists {::var__api_entry_timeout}]} { puts "> __api_entry_timeout__ >${::var__api_entry_timeout}<" } else { puts "> __api_entry_timeout__ is undefined" }
+
+                if {[info exists {::var__api_ipaddr}]} { puts "> __api_ipaddr__ >${::var__api_ipaddr}<" } else { puts "> __api_ipaddr__ is undefined" }
+
+                if {[info exists {::var__api_irule_debugging}]} { puts "> __api_irule_debugging__ >${::var__api_irule_debugging}<" } else { puts "> __api_irule_debugging__ is undefined" }
+
+                if {[info exists {::var__enforcement_ip_enabledon_vlans}]} { puts "> __enforcement_ip_enabledon_vlans__ >${::var__enforcement_ip_enabledon_vlans}<" } else { puts "> __enforcement_ip_enabledon_vlans__ is undefined" }
+
+                if {[info exists {::var__enforcement_ip_snat}]} { puts "> __enforcement_ip_snat__ >${::var__enforcement_ip_snat}<" } else { puts "> __enforcement_ip_snat__ is undefined" }
+
+                if {[info exists {::var__enforcement_irule_debugging}]} { puts "> __enforcement_irule_debugging__ >${::var__enforcement_irule_debugging}<" } else { puts "> __enforcement_irule_debugging__ is undefined" }
+
+                if {[info exists {::var__enforcement_tcp_enabledon_vlans}]} { puts "> __enforcement_tcp_enabledon_vlans__ >${::var__enforcement_tcp_enabledon_vlans}<" } else { puts "> __enforcement_tcp_enabledon_vlans__ is undefined" }
+
+                if {[info exists {::var__enforcement_tcp_snat}]} { puts "> __enforcement_tcp_snat__ >${::var__enforcement_tcp_snat}<" } else { puts "> __enforcement_tcp_snat__ is undefined" }
+
+                if {[info exists {::var__enforcement_udp_enabledon_vlans}]} { puts "> __enforcement_udp_enabledon_vlans__ >${::var__enforcement_udp_enabledon_vlans}<" } else { puts "> __enforcement_udp_enabledon_vlans__ is undefined" }
+
+                if {[info exists {::var__enforcement_udp_snat}]} { puts "> __enforcement_udp_snat__ >${::var__enforcement_udp_snat}<" } else { puts "> __enforcement_udp_snat__ is undefined" }
+
                 puts ">>> pool member variables"
-                puts "> __pm__outbound_router_pool__ >${::pm__outbound_router_pool}<"
-                if {[info exists {::pm__outbound_router_pool_properties}]} { puts "> __pm__outbound_router_pool__ properties >${::pm__outbound_router_pool_properties}<" }
+                if {[info exists {::pm__outbound_router_pool}]} { puts "> __pm__outbound_router_pool__ >${::pm__outbound_router_pool}<" } else { puts "> __pm__outbound_router_pool__ is undefined" }
+
+                if {[info exists {::pm__outbound_router_pool_properties}]} { puts "> __pm__outbound_router_pool__ properties >${::pm__outbound_router_pool_properties}<" } else { puts "> __pm__outbound_router_pool__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -370,7 +371,7 @@ ltm profile fastl4 outbound_udp_fastl4 {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -420,6 +421,6 @@ ltm profile fastl4 outbound_udp_fastl4 {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp ClearPass_NAC_v2 generated with tmsh2iapp 20180601.3"
+    description "iApp ClearPass_NAC_v2 generated with tmsh2iapp 20180604.3"
 
 }

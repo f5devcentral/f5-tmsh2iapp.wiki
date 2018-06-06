@@ -10,7 +10,7 @@ sys application template dos_logging {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -33,11 +33,12 @@ sys application template dos_logging {
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
                 puts ">>> pool member variables"
-                puts "> __pm__dos_syslog_servers__ >${::pm__dos_syslog_servers}<"
-                if {[info exists {::pm__dos_syslog_servers_properties}]} { puts "> __pm__dos_syslog_servers__ properties >${::pm__dos_syslog_servers_properties}<" }
+                if {[info exists {::pm__dos_syslog_servers}]} { puts "> __pm__dos_syslog_servers__ >${::pm__dos_syslog_servers}<" } else { puts "> __pm__dos_syslog_servers__ is undefined" }
+
+                if {[info exists {::pm__dos_syslog_servers_properties}]} { puts "> __pm__dos_syslog_servers__ properties >${::pm__dos_syslog_servers_properties}<" } else { puts "> __pm__dos_syslog_servers__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -103,7 +104,7 @@ security log profile dos_logging_profile {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -124,6 +125,6 @@ security log profile dos_logging_profile {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp dos_logging generated with tmsh2iapp 20180601.3"
+    description "iApp dos_logging generated with tmsh2iapp 20180604.3"
 
 }

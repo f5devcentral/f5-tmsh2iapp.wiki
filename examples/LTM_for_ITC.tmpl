@@ -10,7 +10,7 @@ sys application template LTM_for_ITC {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -33,11 +33,12 @@ sys application template LTM_for_ITC {
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
                 puts ">>> pool member variables"
-                puts "> __pm__pool_AFM__ >${::pm__pool_AFM}<"
-                if {[info exists {::pm__pool_AFM_properties}]} { puts "> __pm__pool_AFM__ properties >${::pm__pool_AFM_properties}<" }
+                if {[info exists {::pm__pool_AFM}]} { puts "> __pm__pool_AFM__ >${::pm__pool_AFM}<" } else { puts "> __pm__pool_AFM__ is undefined" }
+
+                if {[info exists {::pm__pool_AFM_properties}]} { puts "> __pm__pool_AFM__ properties >${::pm__pool_AFM_properties}<" } else { puts "> __pm__pool_AFM__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -169,7 +170,7 @@ ltm virtual quic_vs {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -190,6 +191,6 @@ ltm virtual quic_vs {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp LTM_for_ITC generated with tmsh2iapp 20180601.3"
+    description "iApp LTM_for_ITC generated with tmsh2iapp 20180604.3"
 
 }

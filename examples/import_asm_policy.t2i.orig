@@ -1,0 +1,7 @@
+@option(iapp-type): nofolder-disable-strict-updates
+@import(asm-policy): __my_asm_policy__
+@label(__my_asm_policy__): ASM policy
+
+#asm policy __my_asm_policy__ {
+#}
+

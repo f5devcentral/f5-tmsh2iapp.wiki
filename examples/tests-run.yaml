@@ -36,6 +36,10 @@
 #    - dos_forwarding_services.deploy
 #    - dos_forwarding_services.undeploy
 #    - dynamic_internal_data_group
+#    - dynamic_internal_data_group_keyvalue
+#    - dynamic_internal_data_group_json
+    - dynamic_internal_data_group_json_keyvalue
+#    - import_asm_policy
 #    - import_external_dg
 #    - import_ssl
 #    - LTM_for_ITC
@@ -50,5 +54,7 @@
 #    - web_frontends_option_default_route_domain_true // pending but failure not in tmsh2iapp, see https://github.com/F5Networks/f5-ansible/issues/738
 #    - web_frontends_option_default_route_domain_true-fullpath
 #    - web_frontends_simple
+#    - web_frontends_simple_json
+
 
 

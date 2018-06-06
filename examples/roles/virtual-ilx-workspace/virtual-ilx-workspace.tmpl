@@ -10,7 +10,7 @@ sys application template virtual-ilx-workspace {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -28,20 +28,22 @@ sys application template virtual-ilx-workspace {
 
 
 
-                tmsh::create ilx workspace ${::var__workspace} from-uri ${::var__workspace_import}
+                set cmd "tmsh::create ilx workspace ${::var__workspace} from-uri ${::var__workspace_import}"
+                puts $cmd
+                eval $cmd
 
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__vs_addr}]} { puts "> __vs_addr__ >${::var__vs_addr}<"
- }
-                if {[info exists {::var__vs_port}]} { puts "> __vs_port__ >${::var__vs_port}<"
- }
-                if {[info exists {::var__workspace}]} { puts "> __workspace__ >${::var__workspace}<"
- }
+                if {[info exists {::var__vs_addr}]} { puts "> __vs_addr__ >${::var__vs_addr}<" } else { puts "> __vs_addr__ is undefined" }
+
+                if {[info exists {::var__vs_port}]} { puts "> __vs_port__ >${::var__vs_port}<" } else { puts "> __vs_port__ is undefined" }
+
+                if {[info exists {::var__workspace}]} { puts "> __workspace__ >${::var__workspace}<" } else { puts "> __workspace__ is undefined" }
+
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -131,7 +133,7 @@ ltm virtual virtual-ilx {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -156,6 +158,6 @@ ltm virtual virtual-ilx {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp virtual-ilx-workspace generated with tmsh2iapp 20180601.3"
+    description "iApp virtual-ilx-workspace generated with tmsh2iapp 20180604.3"
 
 }

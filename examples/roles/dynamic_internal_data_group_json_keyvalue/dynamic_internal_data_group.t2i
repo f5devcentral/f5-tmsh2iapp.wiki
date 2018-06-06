@@ -1,0 +1,6 @@
+@option(iapp-type): service
+
+ltm data-group internal url_filtering {
+    __dr__url_filtering__
+    type string
+}

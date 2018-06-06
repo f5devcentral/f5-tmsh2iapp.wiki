@@ -1,0 +1,204 @@
+cli admin-partitions {
+    update-partition Common
+}
+
+sys application template web_frontends_simple_json {
+
+    actions {
+        definition {
+
+            implementation {
+
+                puts "################################################################################################################"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
+
+                set partition "/[lindex [split [tmsh::pwd] /] 1]"
+                set partition_name "[lindex [split [tmsh::pwd] /] 1]"
+
+                if { $partition == "/" } { 
+                   puts "Warning: behaviour not well defined when @partition is \"/\"" 
+                   set defaultrd 0
+                } else {
+                   set obj [tmsh::get_config auth partition $partition_name default-route-domain]
+                   set defaultrd [tmsh::get_field_value [lindex $obj 0] default-route-domain]
+                }
+  
+                puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+# jsonlist2txt processes JSON list, ie: ['key1 { data "value 1" }', 'key2 { data "value 2" }', 'key3 { data "value 3" }']
+# and transforms it into: key1 { data "value 1" } key2 { data "value 2" } key3 { data "value 3" }
+#
+# This proc is far from being YAML conformant: the procedure expects that the elements in the list doesn't contain the character ","
+#
+
+proc jsonlist2txt {jlist }{
+
+  puts "jsonlist2txt: processing >$jlist<"
+
+  # remove the outer brackets
+  set jlist [string trim $jlist {[]}]
+  # split the elements, using "," as delimiter
+  set jsplit [split $jlist ,]
+
+  # trim the quotes and spaces of each element and concatenate them with an space. je stands for json element
+  set retval ""
+  foreach je $jsplit { 
+    set jetrim [subst [string trim $je {"' }]]
+    append retval $jetrim " "
+  }
+
+  # remove leading space
+  set retval [string trim $retval]
+
+  puts "jsonlist2txt: output >$retval<"
+
+  return $retval
+}
+
+
+
+
+
+
+                puts "Dumping values passed to iApp variables"
+                puts ">>> regular variables"
+                if {[info exists {::var__vs_address}]} { puts "> __vs_address__ >${::var__vs_address}<" } else { puts "> __vs_address__ is undefined" }
+
+                puts ">>> pool member variables"
+                if {[info exists {::pm__apache_servers_for_http}]} { puts "> __pm__apache_servers_for_http__ >${::pm__apache_servers_for_http}<" } else { puts "> __pm__apache_servers_for_http__ is undefined" }
+
+                if {[info exists {::pm__apache_servers_for_http_properties}]} { puts "> __pm__apache_servers_for_http__ properties >${::pm__apache_servers_for_http_properties}<" } else { puts "> __pm__apache_servers_for_http__ properties is undefined" }
+
+                if {[info exists {::pm__apache_servers_for_https}]} { puts "> __pm__apache_servers_for_https__ >${::pm__apache_servers_for_https}<" } else { puts "> __pm__apache_servers_for_https__ is undefined" }
+
+                if {[info exists {::pm__apache_servers_for_https_properties}]} { puts "> __pm__apache_servers_for_https__ properties >${::pm__apache_servers_for_https_properties}<" } else { puts "> __pm__apache_servers_for_https__ properties is undefined" }
+
+                puts ">>> data record variables"
+                puts ">>> firewall address list variables"
+                puts ">>> firewall port list variables"
+                puts ">>> url match category list variables"
+                puts ">>> url nomatch category list variables"
+                puts ">>> iworkflow variables"
+                puts "End of dumping values passed to iApp variables"
+
+                set cfg { 
+
+ltm pool apache_servers_for_http {
+    __pm__apache_servers_for_http__
+    monitor http 
+}
+
+ltm pool apache_servers_for_https {
+    __pm__apache_servers_for_https__
+    monitor http
+}
+
+ltm virtual vip_apache {
+    destination __vs_address__:80
+    description "HTTP virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_http
+    translate-address enabled
+    translate-port enabled
+}
+
+ltm virtual vip_apache-ssl {
+    destination __vs_address__:443
+    description "HTTPS virtual server"
+    ip-protocol tcp
+    mask 255.255.255.255
+    pool apache_servers_for_https
+    translate-address enabled
+    translate-port enabled
+} }
+
+
+                set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __vs_address__ {${::var__vs_address}} __pm__apache_servers_for_http__ {} __pm__apache_servers_for_https__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
+
+                set fileId [open /var/tmp/web_frontends_simple_json.cfg "w"]
+                puts -nonewline $fileId $cfg
+                close $fileId
+
+                tmsh::load sys config merge file /var/tmp/web_frontends_simple_json.cfg
+
+
+                set {::pm__apache_servers_for_http} [jsonlist2txt ${::pm__apache_servers_for_http}]
+                if {([info exists {::pm__apache_servers_for_http}]) && ([string length ${::pm__apache_servers_for_http}] > 0)} {
+                set {::pm__apache_servers_for_http} [jsonlist2txt ${::pm__apache_servers_for_http}]
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__apache_servers_for_http}] == -1)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_http { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__apache_servers_for_http}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_http { members replace-all-with { ${::pm__apache_servers_for_http} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__apache_servers_for_http_properties}]) && ([string length ${::pm__apache_servers_for_http_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_http { members modify { all { ${::pm__apache_servers_for_http_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+                set {::pm__apache_servers_for_https} [jsonlist2txt ${::pm__apache_servers_for_https}]
+                if {([info exists {::pm__apache_servers_for_https}]) && ([string length ${::pm__apache_servers_for_https}] > 0)} {
+                set {::pm__apache_servers_for_https} [jsonlist2txt ${::pm__apache_servers_for_https}]
+                   if {($defaultrd != 0) && ([string first "%" ${::pm__apache_servers_for_https}] == -1)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_https { members replace-all-with { [string map ": %${defaultrd}:" ${::pm__apache_servers_for_https}] } }"
+                   } else {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_https { members replace-all-with { ${::pm__apache_servers_for_https} } }"
+                   }
+                   puts "$cmd"
+                   eval $cmd
+                   if {([info exists {::pm__apache_servers_for_https_properties}]) && ([string length ${::pm__apache_servers_for_https_properties}] > 0)} {
+                      set cmd "tmsh::modify ltm pool apache_servers_for_https { members modify { all { ${::pm__apache_servers_for_https_properties} } } }"
+                      puts "$cmd"
+                      eval $cmd
+                   }
+                }
+
+
+
+
+
+
+
+
+
+
+    
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
+            }
+    
+            presentation {
+
+                include "/Common/f5.apl_common"
+                section var {
+                        string vs_address display "large" validator "IpAddress"
+                }
+
+                section pm {
+                        string apache_servers_for_http display "xxlarge"
+                        string apache_servers_for_http_properties display "xxlarge"
+                        string apache_servers_for_https display "xxlarge"
+                        string apache_servers_for_https_properties display "xxlarge"
+                }
+
+                text {
+
+                        var "General variables"
+                        var.vs_address "Address used for the HTTP and HTTPS virtual servers"
+
+                        pm "Pool members"
+                        pm.apache_servers_for_http "Apache servers for HTTP"
+                        pm.apache_servers_for_http_properties "Properties for Apache servers for HTTP"
+                        pm.apache_servers_for_https "Apache servers for HTTPS"
+                        pm.apache_servers_for_https_properties "Properties for Apache servers for HTTPS"
+                }
+            } 
+            role-acl { admin manager resource-admin }
+        }
+    }
+    description "iApp web_frontends_simple_json generated with tmsh2iapp 20180604.3"
+
+}

@@ -10,7 +10,7 @@ sys application template ltm_asm_policy_imported {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -76,24 +76,29 @@ proc curl_save_file { url filename {error_exit 1}} {
 
 
                 curl_save_file ${::var__my_asm_policy_import} /var/tmp/${::var__my_asm_policy}.xml
-                tmsh::load asm policy ${::var__my_asm_policy} file /var/tmp/${::var__my_asm_policy}.xml overwrite
-                tmsh::modify asm policy ${::var__my_asm_policy} active
+                set cmd "tmsh::load asm policy ${::var__my_asm_policy} file /var/tmp/${::var__my_asm_policy}.xml overwrite"
+                puts $cmd
+                eval $cmd
+                set cmd "tmsh::modify asm policy ${::var__my_asm_policy} active"
+                puts $cmd
+                eval $cmd
 
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__my_asm_policy}]} { puts "> __my_asm_policy__ >${::var__my_asm_policy}<"
- }
-                if {[info exists {::var__virtual_address}]} { puts "> __virtual_address__ >${::var__virtual_address}<"
- }
-                if {[info exists {::var__virtual_port}]} { puts "> __virtual_port__ >${::var__virtual_port}<"
- }
+                if {[info exists {::var__my_asm_policy}]} { puts "> __my_asm_policy__ >${::var__my_asm_policy}<" } else { puts "> __my_asm_policy__ is undefined" }
+
+                if {[info exists {::var__virtual_address}]} { puts "> __virtual_address__ >${::var__virtual_address}<" } else { puts "> __virtual_address__ is undefined" }
+
+                if {[info exists {::var__virtual_port}]} { puts "> __virtual_port__ >${::var__virtual_port}<" } else { puts "> __virtual_port__ is undefined" }
+
                 puts ">>> pool member variables"
-                puts "> __pm__virtual_asm__ >${::pm__virtual_asm}<"
-                if {[info exists {::pm__virtual_asm_properties}]} { puts "> __pm__virtual_asm__ properties >${::pm__virtual_asm_properties}<" }
+                if {[info exists {::pm__virtual_asm}]} { puts "> __pm__virtual_asm__ >${::pm__virtual_asm}<" } else { puts "> __pm__virtual_asm__ is undefined" }
+
+                if {[info exists {::pm__virtual_asm_properties}]} { puts "> __pm__virtual_asm__ properties >${::pm__virtual_asm_properties}<" } else { puts "> __pm__virtual_asm__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -186,7 +191,7 @@ set cmd "tmsh::modify sys application service $tmsh::app_name strict-updates dis
                    puts "$cmd"
                    eval $cmd
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -220,6 +225,6 @@ set cmd "tmsh::modify sys application service $tmsh::app_name strict-updates dis
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp ltm_asm_policy_imported generated with tmsh2iapp 20180601.3"
+    description "iApp ltm_asm_policy_imported generated with tmsh2iapp 20180604.3"
 
 }

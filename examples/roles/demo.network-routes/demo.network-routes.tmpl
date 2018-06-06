@@ -10,7 +10,7 @@ sys application template demo.network-routes {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,11 +32,11 @@ sys application template demo.network-routes {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__default_gw}]} { puts "> __default_gw__ >${::var__default_gw}<"
- }
+                if {[info exists {::var__default_gw}]} { puts "> __default_gw__ >${::var__default_gw}<" } else { puts "> __default_gw__ is undefined" }
+
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -70,7 +70,7 @@ net route default {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -89,6 +89,6 @@ net route default {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp demo.network-routes generated with tmsh2iapp 20180601.3"
+    description "iApp demo.network-routes generated with tmsh2iapp 20180604.3"
 
 }

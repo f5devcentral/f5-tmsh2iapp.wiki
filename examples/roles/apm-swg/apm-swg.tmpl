@@ -10,7 +10,7 @@ sys application template apm-swg {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,18 +32,19 @@ sys application template apm-swg {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__allowed_categories}]} { puts "> __allowed_categories__ >${::var__allowed_categories}<"
- }
-                if {[info exists {::var__blocked_categories}]} { puts "> __blocked_categories__ >${::var__blocked_categories}<"
- }
-                if {[info exists {::var__confirmed_categories}]} { puts "> __confirmed_categories__ >${::var__confirmed_categories}<"
- }
+                if {[info exists {::var__allowed_categories}]} { puts "> __allowed_categories__ >${::var__allowed_categories}<" } else { puts "> __allowed_categories__ is undefined" }
+
+                if {[info exists {::var__blocked_categories}]} { puts "> __blocked_categories__ >${::var__blocked_categories}<" } else { puts "> __blocked_categories__ is undefined" }
+
+                if {[info exists {::var__confirmed_categories}]} { puts "> __confirmed_categories__ >${::var__confirmed_categories}<" } else { puts "> __confirmed_categories__ is undefined" }
+
                 puts ">>> pool member variables"
-                puts "> __pm__syslog_pool__ >${::pm__syslog_pool}<"
-                if {[info exists {::pm__syslog_pool_properties}]} { puts "> __pm__syslog_pool__ properties >${::pm__syslog_pool_properties}<" }
+                if {[info exists {::pm__syslog_pool}]} { puts "> __pm__syslog_pool__ >${::pm__syslog_pool}<" } else { puts "> __pm__syslog_pool__ is undefined" }
+
+                if {[info exists {::pm__syslog_pool_properties}]} { puts "> __pm__syslog_pool__ properties >${::pm__syslog_pool_properties}<" } else { puts "> __pm__syslog_pool__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -552,7 +553,7 @@ sys log-config publisher custom-logging-publisher {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -584,6 +585,6 @@ sys log-config publisher custom-logging-publisher {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp apm-swg generated with tmsh2iapp 20180601.3"
+    description "iApp apm-swg generated with tmsh2iapp 20180604.3"
 
 }

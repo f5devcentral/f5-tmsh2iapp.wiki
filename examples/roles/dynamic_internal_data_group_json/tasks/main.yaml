@@ -1,0 +1,73 @@
+
+---
+
+
+## Deploy section
+
+- name: Add to the BIG-IP library the iApp file dynamic_internal_data_group_json.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dynamic_internal_data_group_json.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp dynamic_internal_data_group_json
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dynamic_internal_data_group_json"
+    template: dynamic_internal_data_group_json
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+
+- name: Deploy the iApp dynamic_internal_data_group_json
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dynamic_internal_data_group_json"
+    template: dynamic_internal_data_group_json
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "dr__url_filtering"
+           value: 
+             - key1
+             - key2
+             - key3
+#            - "key1 data { value1 }"
+#            - "key2 data { value2 }"
+#            - "key3 data { value3 }"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp dynamic_internal_data_group_json
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-dynamic_internal_data_group_json"
+    template: dynamic_internal_data_group_json
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file dynamic_internal_data_group_json.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'dynamic_internal_data_group_json.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

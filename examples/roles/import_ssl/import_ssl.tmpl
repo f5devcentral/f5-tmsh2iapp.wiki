@@ -10,7 +10,7 @@ sys application template import_ssl {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -28,19 +28,23 @@ sys application template import_ssl {
 
 
 
-                tmsh::create sys file ssl-cert ${::var__mycert} source-path ${::var__mycert_import}
-                tmsh::create sys file ssl-key ${::var__mykey} source-path ${::var__mykey_import}
+                set cmd "tmsh::create sys file ssl-cert ${::var__mycert} source-path ${::var__mycert_import}"
+                puts $cmd
+                eval $cmd
+                set cmd "tmsh::create sys file ssl-key ${::var__mykey} source-path ${::var__mykey_import}"
+                puts $cmd
+                eval $cmd
 
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__mycert}]} { puts "> __mycert__ >${::var__mycert}<"
- }
-                if {[info exists {::var__mykey}]} { puts "> __mykey__ >${::var__mykey}<"
- }
+                if {[info exists {::var__mycert}]} { puts "> __mycert__ >${::var__mycert}<" } else { puts "> __mycert__ is undefined" }
+
+                if {[info exists {::var__mykey}]} { puts "> __mykey__ >${::var__mykey}<" } else { puts "> __mykey__ is undefined" }
+
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -80,7 +84,7 @@ ltm profile client-ssl my-client-ssl {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -105,6 +109,6 @@ ltm profile client-ssl my-client-ssl {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp import_ssl generated with tmsh2iapp 20180601.3"
+    description "iApp import_ssl generated with tmsh2iapp 20180604.3"
 
 }

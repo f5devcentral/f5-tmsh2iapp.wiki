@@ -10,7 +10,7 @@ sys application template demo.firewall.v1.1.1 {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,21 +32,21 @@ sys application template demo.firewall.v1.1.1 {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<"
- }
-                if {[info exists {::var__fw_enforced_staged_policy}]} { puts "> __fw_enforced_staged_policy__ >${::var__fw_enforced_staged_policy}<"
- }
+                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<" } else { puts "> __forwarding_vlans__ is undefined" }
+
+                if {[info exists {::var__fw_enforced_staged_policy}]} { puts "> __fw_enforced_staged_policy__ >${::var__fw_enforced_staged_policy}<" } else { puts "> __fw_enforced_staged_policy__ is undefined" }
+
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
-                if {[info exists {::fwal__external_prefixes}]} { puts "> __fwal__external_prefixes__ >${::fwal__external_prefixes}<"
- }
-                if {[info exists {::fwal__internal_prefixes}]} { puts "> __fwal__internal_prefixes__ >${::fwal__internal_prefixes}<"
- }
-                if {[info exists {::fwal__smb_servers_prefixes}]} { puts "> __fwal__smb_servers_prefixes__ >${::fwal__smb_servers_prefixes}<"
- }
-                if {[info exists {::fwal__vpn_prefixes}]} { puts "> __fwal__vpn_prefixes__ >${::fwal__vpn_prefixes}<"
- }
+                puts ">>> firewall address list variables"
+                if {[info exists {::fwal__external_prefixes}]} { puts "> __fwal__external_prefixes__ >${::fwal__external_prefixes}<" } else { puts "> __fwal__external_prefixes__ is undefined" }
+
+                if {[info exists {::fwal__internal_prefixes}]} { puts "> __fwal__internal_prefixes__ >${::fwal__internal_prefixes}<" } else { puts "> __fwal__internal_prefixes__ is undefined" }
+
+                if {[info exists {::fwal__smb_servers_prefixes}]} { puts "> __fwal__smb_servers_prefixes__ >${::fwal__smb_servers_prefixes}<" } else { puts "> __fwal__smb_servers_prefixes__ is undefined" }
+
+                if {[info exists {::fwal__vpn_prefixes}]} { puts "> __fwal__vpn_prefixes__ >${::fwal__vpn_prefixes}<" } else { puts "> __fwal__vpn_prefixes__ is undefined" }
+
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -194,22 +194,22 @@ security firewall policy demo_policy {
 
 
 
-                if {[string length ${::fwal__external_prefixes}] > 0} {
+                if {[info exists {::fwal__external_prefixes}] && [string length ${::fwal__external_prefixes}] > 0} {
                    set cmd "tmsh::modify security firewall address-list external_prefixes { addresses replace-all-with { ${::fwal__external_prefixes} } }"
                    puts "$cmd"
                    eval $cmd
                 }
-                if {[string length ${::fwal__internal_prefixes}] > 0} {
+                if {[info exists {::fwal__internal_prefixes}] && [string length ${::fwal__internal_prefixes}] > 0} {
                    set cmd "tmsh::modify security firewall address-list internal_prefixes { addresses replace-all-with { ${::fwal__internal_prefixes} } }"
                    puts "$cmd"
                    eval $cmd
                 }
-                if {[string length ${::fwal__smb_servers_prefixes}] > 0} {
+                if {[info exists {::fwal__smb_servers_prefixes}] && [string length ${::fwal__smb_servers_prefixes}] > 0} {
                    set cmd "tmsh::modify security firewall address-list smb_servers_prefixes { addresses replace-all-with { ${::fwal__smb_servers_prefixes} } }"
                    puts "$cmd"
                    eval $cmd
                 }
-                if {[string length ${::fwal__vpn_prefixes}] > 0} {
+                if {[info exists {::fwal__vpn_prefixes}] && [string length ${::fwal__vpn_prefixes}] > 0} {
                    set cmd "tmsh::modify security firewall address-list vpn_prefixes { addresses replace-all-with { ${::fwal__vpn_prefixes} } }"
                    puts "$cmd"
                    eval $cmd
@@ -221,7 +221,7 @@ security firewall policy demo_policy {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -255,6 +255,6 @@ security firewall policy demo_policy {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp demo.firewall.v1.1.1 generated with tmsh2iapp 20180601.3"
+    description "iApp demo.firewall.v1.1.1 generated with tmsh2iapp 20180604.3"
 
 }

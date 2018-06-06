@@ -1,0 +1,68 @@
+
+---
+
+
+## Deploy section
+
+- name: Upload the ASM policy file into /tmp
+  copy:
+    src: "roles/import_asm_policy/test_policy_template.xml"
+    dest: "/tmp/"
+    mode: 0600
+  tags:
+    - add
+
+- name: Add to the BIG-IP library the iApp file import_asm_policy.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'import_asm_policy.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+  tags:
+    - add
+
+- name: Deploy the iApp import_asm_policy
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-import_asm_policy"
+    template: import_asm_policy
+    force: true
+    server: "{{ bigip }}"
+    state: "present"
+    parameters:
+      variables:
+         - name: "var__my_asm_policy"
+           value: "test-asm"
+         - name: "var__my_asm_policy_import"
+           value: "file:///tmp/test_policy_template.xml"
+  tags:
+    - add
+
+### Undeploy section
+
+- name: Undeploy the iApp import_asm_policy
+  delegate_to: localhost
+  bigip_iapp_service:
+    name: "test-import_asm_policy"
+    template: import_asm_policy
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  tags:
+    - del
+
+- name: Delete from BIG-IP the iApp file import_asm_policy.tmpl
+  delegate_to: localhost
+  bigip_iapp_template:
+    content: "{{ lookup('template', 'import_asm_policy.tmpl') }}"
+    force: true
+    server: "{{ bigip }}"
+    state: "absent"
+  register: result
+  failed_when:
+    - not result|success
+    - "'referenced by one or more applications' not in result.msg"
+  tags:
+    - del
+

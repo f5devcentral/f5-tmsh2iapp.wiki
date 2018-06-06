@@ -10,7 +10,7 @@ sys application template demo.dos.v1.0.0 {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,38 +32,39 @@ sys application template demo.dos.v1.0.0 {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__access_link_bw}]} { puts "> __access_link_bw__ >${::var__access_link_bw}<"
- }
-                if {[info exists {::var__allow_advertisement}]} { puts "> __allow_advertisement__ >${::var__allow_advertisement}<"
- }
-                if {[info exists {::var__auto_blacklisting}]} { puts "> __auto_blacklisting__ >${::var__auto_blacklisting}<"
- }
-                if {[info exists {::var__bad_actor}]} { puts "> __bad_actor__ >${::var__bad_actor}<"
- }
-                if {[info exists {::var__blacklist_detection_seconds}]} { puts "> __blacklist_detection_seconds__ >${::var__blacklist_detection_seconds}<"
- }
-                if {[info exists {::var__blacklist_duration}]} { puts "> __blacklist_duration__ >${::var__blacklist_duration}<"
- }
-                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<"
- }
-                if {[info exists {::var__ipintelligence_dflt_action}]} { puts "> __ipintelligence_dflt_action__ >${::var__ipintelligence_dflt_action}<"
- }
-                if {[info exists {::var__per_source_ip_detection_pps}]} { puts "> __per_source_ip_detection_pps__ >${::var__per_source_ip_detection_pps}<"
- }
-                if {[info exists {::var__per_source_ip_limit_pps}]} { puts "> __per_source_ip_limit_pps__ >${::var__per_source_ip_limit_pps}<"
- }
-                if {[info exists {::var__rate_increase}]} { puts "> __rate_increase__ >${::var__rate_increase}<"
- }
-                if {[info exists {::var__rate_limit}]} { puts "> __rate_limit__ >${::var__rate_limit}<"
- }
-                if {[info exists {::var__rate_threshold}]} { puts "> __rate_threshold__ >${::var__rate_threshold}<"
- }
+                if {[info exists {::var__access_link_bw}]} { puts "> __access_link_bw__ >${::var__access_link_bw}<" } else { puts "> __access_link_bw__ is undefined" }
+
+                if {[info exists {::var__allow_advertisement}]} { puts "> __allow_advertisement__ >${::var__allow_advertisement}<" } else { puts "> __allow_advertisement__ is undefined" }
+
+                if {[info exists {::var__auto_blacklisting}]} { puts "> __auto_blacklisting__ >${::var__auto_blacklisting}<" } else { puts "> __auto_blacklisting__ is undefined" }
+
+                if {[info exists {::var__bad_actor}]} { puts "> __bad_actor__ >${::var__bad_actor}<" } else { puts "> __bad_actor__ is undefined" }
+
+                if {[info exists {::var__blacklist_detection_seconds}]} { puts "> __blacklist_detection_seconds__ >${::var__blacklist_detection_seconds}<" } else { puts "> __blacklist_detection_seconds__ is undefined" }
+
+                if {[info exists {::var__blacklist_duration}]} { puts "> __blacklist_duration__ >${::var__blacklist_duration}<" } else { puts "> __blacklist_duration__ is undefined" }
+
+                if {[info exists {::var__forwarding_vlans}]} { puts "> __forwarding_vlans__ >${::var__forwarding_vlans}<" } else { puts "> __forwarding_vlans__ is undefined" }
+
+                if {[info exists {::var__ipintelligence_dflt_action}]} { puts "> __ipintelligence_dflt_action__ >${::var__ipintelligence_dflt_action}<" } else { puts "> __ipintelligence_dflt_action__ is undefined" }
+
+                if {[info exists {::var__per_source_ip_detection_pps}]} { puts "> __per_source_ip_detection_pps__ >${::var__per_source_ip_detection_pps}<" } else { puts "> __per_source_ip_detection_pps__ is undefined" }
+
+                if {[info exists {::var__per_source_ip_limit_pps}]} { puts "> __per_source_ip_limit_pps__ >${::var__per_source_ip_limit_pps}<" } else { puts "> __per_source_ip_limit_pps__ is undefined" }
+
+                if {[info exists {::var__rate_increase}]} { puts "> __rate_increase__ >${::var__rate_increase}<" } else { puts "> __rate_increase__ is undefined" }
+
+                if {[info exists {::var__rate_limit}]} { puts "> __rate_limit__ >${::var__rate_limit}<" } else { puts "> __rate_limit__ is undefined" }
+
+                if {[info exists {::var__rate_threshold}]} { puts "> __rate_threshold__ >${::var__rate_threshold}<" } else { puts "> __rate_threshold__ is undefined" }
+
                 puts ">>> pool member variables"
-                puts "> __pm__fw_syslog_servers__ >${::pm__fw_syslog_servers}<"
-                if {[info exists {::pm__fw_syslog_servers_properties}]} { puts "> __pm__fw_syslog_servers__ properties >${::pm__fw_syslog_servers_properties}<" }
+                if {[info exists {::pm__fw_syslog_servers}]} { puts "> __pm__fw_syslog_servers__ >${::pm__fw_syslog_servers}<" } else { puts "> __pm__fw_syslog_servers__ is undefined" }
+
+                if {[info exists {::pm__fw_syslog_servers_properties}]} { puts "> __pm__fw_syslog_servers__ properties >${::pm__fw_syslog_servers_properties}<" } else { puts "> __pm__fw_syslog_servers__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -512,7 +513,7 @@ security dos profile custom_dos_profile {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -564,6 +565,6 @@ security dos profile custom_dos_profile {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp demo.dos.v1.0.0 generated with tmsh2iapp 20180601.3"
+    description "iApp demo.dos.v1.0.0 generated with tmsh2iapp 20180604.3"
 
 }

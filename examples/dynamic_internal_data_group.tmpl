@@ -10,7 +10,7 @@ sys application template dynamic_internal_data_group {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -34,9 +34,9 @@ sys application template dynamic_internal_data_group {
                 puts ">>> regular variables"
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-                if {[info exists {::dr__url_filtering}]} { puts "> __dr__url_filtering__ >${::dr__url_filtering}<"
- }
-puts ">>> firewall address list variables"
+                if {[info exists {::dr__url_filtering}]} { puts "> __dr__url_filtering__ >${::dr__url_filtering}<" } else { puts "> __dr__url_filtering__ properties is undefined" }
+
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -62,7 +62,7 @@ ltm data-group internal url_filtering {
 
 
                 if {[info exists {::dr__url_filtering}] && [string length ${::dr__url_filtering}] > 0} {
-                   set cmd "tmsh::modify ltm data-group internal url_filtering description url_filtering { records replace-all-with { ${::dr__url_filtering} } }"
+                   set cmd "tmsh::modify ltm data-group internal url_filtering records { replace-all-with { ${::dr__url_filtering} } }"
                    puts "$cmd"
                    eval $cmd
                 }
@@ -75,7 +75,7 @@ ltm data-group internal url_filtering {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -94,6 +94,6 @@ ltm data-group internal url_filtering {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp dynamic_internal_data_group generated with tmsh2iapp 20180601.3"
+    description "iApp dynamic_internal_data_group generated with tmsh2iapp 20180604.3"
 
 }

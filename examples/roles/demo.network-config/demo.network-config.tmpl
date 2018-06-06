@@ -10,7 +10,7 @@ sys application template demo.network-config {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,19 +32,19 @@ sys application template demo.network-config {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__inbound_address}]} { puts "> __inbound_address__ >${::var__inbound_address}<"
- }
-                if {[info exists {::var__inbound_interface}]} { puts "> __inbound_interface__ >${::var__inbound_interface}<"
- }
-                if {[info exists {::var__mtu}]} { puts "> __mtu__ >${::var__mtu}<"
- }
-                if {[info exists {::var__outbound_address}]} { puts "> __outbound_address__ >${::var__outbound_address}<"
- }
-                if {[info exists {::var__outbound_interface}]} { puts "> __outbound_interface__ >${::var__outbound_interface}<"
- }
+                if {[info exists {::var__inbound_address}]} { puts "> __inbound_address__ >${::var__inbound_address}<" } else { puts "> __inbound_address__ is undefined" }
+
+                if {[info exists {::var__inbound_interface}]} { puts "> __inbound_interface__ >${::var__inbound_interface}<" } else { puts "> __inbound_interface__ is undefined" }
+
+                if {[info exists {::var__mtu}]} { puts "> __mtu__ >${::var__mtu}<" } else { puts "> __mtu__ is undefined" }
+
+                if {[info exists {::var__outbound_address}]} { puts "> __outbound_address__ >${::var__outbound_address}<" } else { puts "> __outbound_address__ is undefined" }
+
+                if {[info exists {::var__outbound_interface}]} { puts "> __outbound_interface__ >${::var__outbound_interface}<" } else { puts "> __outbound_interface__ is undefined" }
+
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -97,7 +97,7 @@ net self service-chain-01-ext-subnet {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -124,6 +124,6 @@ net self service-chain-01-ext-subnet {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp demo.network-config generated with tmsh2iapp 20180601.3"
+    description "iApp demo.network-config generated with tmsh2iapp 20180604.3"
 
 }

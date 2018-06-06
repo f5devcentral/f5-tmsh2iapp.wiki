@@ -10,7 +10,7 @@ sys application template apm-swg-json {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -24,6 +24,37 @@ sys application template apm-swg-json {
                 }
   
                 puts "The iApp of type service is being instantiated in @partition $partition, @defaultrd is $defaultrd"
+
+
+# jsonlist2txt processes JSON list, ie: ['key1 { data "value 1" }', 'key2 { data "value 2" }', 'key3 { data "value 3" }']
+# and transforms it into: key1 { data "value 1" } key2 { data "value 2" } key3 { data "value 3" }
+#
+# This proc is far from being YAML conformant: the procedure expects that the elements in the list doesn't contain the character ","
+#
+
+proc jsonlist2txt {jlist }{
+
+  puts "jsonlist2txt: processing >$jlist<"
+
+  # remove the outer brackets
+  set jlist [string trim $jlist {[]}]
+  # split the elements, using "," as delimiter
+  set jsplit [split $jlist ,]
+
+  # trim the quotes and spaces of each element and concatenate them with an space. je stands for json element
+  set retval ""
+  foreach je $jsplit { 
+    set jetrim [subst [string trim $je {"' }]]
+    append retval $jetrim " "
+  }
+
+  # remove leading space
+  set retval [string trim $retval]
+
+  puts "jsonlist2txt: output >$retval<"
+
+  return $retval
+}
 
 
 
@@ -44,7 +75,7 @@ sys application template apm-swg-json {
                 if {[info exists {::pm__syslog_pool_properties}]} { puts "> __pm__syslog_pool__ properties >${::pm__syslog_pool_properties}<" } else { puts "> __pm__syslog_pool__ properties is undefined" }
 
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -518,15 +549,9 @@ sys log-config publisher custom-logging-publisher {
     }
 } }
 
-
-                set {::var__allowed_categories} [string map {[ {} ] {} \' {} \" {} , { }} ${::var__allowed_categories}]
-                set {::var__allowed_categories} [regexp -all -inline {\S+} ${::var__allowed_categories}]
-
-                set {::var__blocked_categories} [string map {[ {} ] {} \' {} \" {} , { }} ${::var__blocked_categories}]
-                set {::var__blocked_categories} [regexp -all -inline {\S+} ${::var__blocked_categories}]
-
-                set {::var__confirmed_categories} [string map {[ {} ] {} \' {} \" {} , { }} ${::var__confirmed_categories}]
-                set {::var__confirmed_categories} [regexp -all -inline {\S+} ${::var__confirmed_categories}]
+                set {::var__allowed_categories} [jsonlist2txt ${::var__allowed_categories}]
+                set {::var__blocked_categories} [jsonlist2txt ${::var__blocked_categories}]
+                set {::var__confirmed_categories} [jsonlist2txt ${::var__confirmed_categories}]
 
                 set cfg [string map "@service_folder $tmsh::app_name.app @partition $partition @defaultrd $defaultrd __allowed_categories__ {${::var__allowed_categories}} __blocked_categories__ {${::var__blocked_categories}} __confirmed_categories__ {${::var__confirmed_categories}} __pm__syslog_pool__ {} __app_service__ $tmsh::app_name.app/$tmsh::app_name " $cfg]
 
@@ -562,7 +587,7 @@ sys log-config publisher custom-logging-publisher {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -594,6 +619,6 @@ sys log-config publisher custom-logging-publisher {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp apm-swg-json generated with tmsh2iapp 20180601.3"
+    description "iApp apm-swg-json generated with tmsh2iapp 20180604.3"
 
 }

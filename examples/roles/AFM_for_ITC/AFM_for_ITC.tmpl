@@ -10,7 +10,7 @@ sys application template AFM_for_ITC {
             implementation {
 
                 puts "################################################################################################################"
-		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+		puts "Starting iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
 
                 set partition "/[lindex [split [tmsh::pwd] /] 1]"
                 set partition_name "[lindex [split [tmsh::pwd] /] 1]"
@@ -32,11 +32,11 @@ sys application template AFM_for_ITC {
 
                 puts "Dumping values passed to iApp variables"
                 puts ">>> regular variables"
-                if {[info exists {::var__nat_subnet}]} { puts "> __nat_subnet__ >${::var__nat_subnet}<"
- }
+                if {[info exists {::var__nat_subnet}]} { puts "> __nat_subnet__ >${::var__nat_subnet}<" } else { puts "> __nat_subnet__ is undefined" }
+
                 puts ">>> pool member variables"
                 puts ">>> data record variables"
-puts ">>> firewall address list variables"
+                puts ">>> firewall address list variables"
                 puts ">>> firewall port list variables"
                 puts ">>> url match category list variables"
                 puts ">>> url nomatch category list variables"
@@ -210,7 +210,7 @@ security nat source-translation CGNAT-NFV {
 
 
     
-                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180601.3"
+                puts "Finished iApp $tmsh::app_name.app generated with tmsh2iapp version 20180604.3"
             }
     
             presentation {
@@ -229,6 +229,6 @@ security nat source-translation CGNAT-NFV {
             role-acl { admin manager resource-admin }
         }
     }
-    description "iApp AFM_for_ITC generated with tmsh2iapp 20180601.3"
+    description "iApp AFM_for_ITC generated with tmsh2iapp 20180604.3"
 
 }

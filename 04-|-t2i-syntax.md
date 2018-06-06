@@ -345,6 +345,33 @@ ltm data-group external str_testclass_ext {
 }
 ```
 
+### Attribute for handling input variable as a JSON list `@json(list): __variable1__`
+
+Allows handling of JSON lists by tmsh2iapp by transforming the JSONlist into a space separated list of values.
+
+This feature has been created for handling multiple-choice/multiple-select survey variables in Ansible Tower but it might be useful for other use cases too.
+
+In Ansible Tower these variables are defined in yaml as:
+```
+sample_list:
+  - value1
+  - value2
+```
+
+And converted into JSON as "['value1', 'value2']" in a variable which will be a parameter of the iApp.
+
+This new feature would transform this JSON list into "value1 value2" which is the native tmsh2iapp format
+
+For usage define one @json attribute statement for each variable. This might change in the future.
+
+```
+@json(list): __sample_list__
+```
+
+CAVEAT: It has been found that values that have quoted values with spaces within the quotes fail. Seems a problem in the REST worker. Example of this issue: - 'key4 \{ data "value 4" \}'
+
+NOTE: At the moment PEM URL categories and local variables don't support JSON list formatted values.
+
 ## Attributes for the iApp itself - TMSH attributes `@iapp(<attribute>)`
 
 These attributes are application services properties that can be seen with the following tmsh command:

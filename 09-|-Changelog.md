@@ -36,5 +36,10 @@ May 30, 2018 - FEATURE: introduction of ASM policy imports. This requires fixes 
 
                FIX: When using LTM policies sometimes the path used to create objects was not correct. 
           
+
+Jun 05, 2018 - FEATURE: Allow input variables to be a JSON list. This is useful for Ansible Tower surveys 
+               or any other YAML/JSON based automation.
+
+               FEATURE: Dump all variables values in /var/tmp/scriptd.out before execution
                
 ```

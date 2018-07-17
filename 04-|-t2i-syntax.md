@@ -26,7 +26,7 @@ In addition the iApp parameters a t2i file also contains attributes which are no
 - the type of parameter to include a validator automatically
 - hint to display the parameter in the GUI wider or narrower
 
-**In the next sections it will be covered the different types of parameters and attributes.**
+**In the next sections it will be covered the different types of parameters and attributes. if these are not clear please download the sample files**
 
 # Parameters
 ## Single value parameters

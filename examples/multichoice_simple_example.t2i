@@ -1,0 +1,18 @@
+@option(iapp-type): service
+
+@label(__forwarding_vlans__): VLANs where this Firewall service is listening
+@apl(__forwarding_vlans__): multichoice display "xxlarge" default { "choice1", "choice2" } { "choice1", "choice2", "choice3", "choice4", "choice5" }
+
+ltm virtual forwarding {
+    destination 0.0.0.0:any
+    mask any
+    profiles {
+        fastL4 { }
+    }
+    source 0.0.0.0/0
+    translate-address disabled
+    translate-port disabled
+    vlans { __forwarding_vlans__ }
+    vlans-enabled
+}
+

@@ -41,5 +41,8 @@ Jun 05, 2018 - FEATURE: Allow input variables to be a JSON list. This is useful 
                or any other YAML/JSON based automation.
 
                FEATURE: Dump all variables values in /var/tmp/scriptd.out before execution
+
+Jul 17, 2018 - FEATURE: Added @apl support allowing the use of multichoice, editchoice and choice GUI inputs
+
                
 ```

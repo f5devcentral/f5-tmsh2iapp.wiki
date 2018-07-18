@@ -265,13 +265,27 @@ This label is also used when generating Ansible playbooks, Heat tempaltes or JSO
 
 ### `@apl(<variable name>): <string properties as defined in APL>`
 
-This allows specify hints for displaying the parameters in the BIG-IP GUI as defined in [https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html](https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html)
+By default variables are displayed in the GUI as simple text fields (string types in iApps presentation language).
+
+This @apl attribute allows specify hints for displaying the parameters in the BIG-IP GUI as defined in [https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html](https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html)
  
 Example: `@apl(__vs_address__): default "1.1.1.1" display "small" validator "IpAddress"`
 
 Example: `@apl(__vs_address__): required display "small" validator "IpAddress"`
 
-This can be used with all types of parameters.
+### `@apl(<variable name>): (multichoice|editchoice|choice) ...`
+
+Since July '18 tmsh2iapp exposes these iApp presentation layer (GUI) options which allow the user to enter one or several items from a list, optionally editable. 
+
+These selection lists in the GUI can be dynamically generated at run time or static at iApp generation.
+
+The syntax of these options is defined in [https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html](https://support.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/bigip-iapps-developer-11-4-0/3.html) and many examples with  screenshots have been included in the [Sample .t2i files page](https://github.com/f5devcentral/f5-tmsh2iapp/wiki/03-%7C-Sample-t2i-files).
+ 
+Example of an static single choice selector: `@apl(__forwarding_vlans__): choice display "xxlarge" default "vlan1" {"My VLAN #1" => "vlan1", "My VLAN #2" => "vlan2", "My VLAN #3" => "vlan3"}`
+
+Example of a dynamic multichoice selector: `@apl(__forwarding_vlans__): multichoice display "xxlarge" default tcl { package require iapp 1.3.0\nset ::choices [iapp::get_items net vlan]\nreturn [iapp::safe_display ::choices]\n }\n tcl {\n package require iapp 1.3.0\nset ::choices [iapp::get_items net vlan]\nreturn [iapp::safe_display ::choices]\n}`
+
+Note that it is needed to add `\n' to include multi-line TCL code into a single .t2i @apl attribute line
 
 ## Attributes for importing tmsh elements from an URL
 

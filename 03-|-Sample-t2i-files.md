@@ -188,4 +188,43 @@ Example usage is shown in the next screenshot
 
 ![vxlan-network-rd screenshot](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/vxlan-network-rd.png)
 
+# Use of the GUI @apl options to implement single and multi-selection
+
+The next examples correspond to GUI options with the `@apl(<variable name>): (multichoice|editchoice|choice) ...` attribute.
+
+`choice` APL option - single choice static list example
+
+![Single choice static - choice](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/choice_simple_example.png)
+
+Download [choice_simple_example.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/choice_simple_example.t2i)
+
+`choice` APL option - single choice dynamic list example
+
+![Single choice dynamic - choice](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/choice_tcl_example.png)
+
+Download [choice_tcl_example.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/choice_tcl_example.t2i)
+
+`editchoice` APL option - single choice editable static list example
+
+![Single choice editable static - editchoice](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/editchoice_simple_example.png)
+
+Download [choice_simple_example.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/editchoice_simple_example.t2i)
+
+`editchoice` APL option - single choice editable dynamic list example
+
+![Single choice editable dynamic - editchoice](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/editchoice_tcl_example.png)
+
+Download [editchoice_tcl_example.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/editchoice_tcl_example.t2i)
+
+`multichoice` APL option - multi choice static list example
+
+![Multi choice static - multichoice](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/multichoice_simple_example.png)
+
+Download [multichoice_simple_example.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/multichoice_simple_example.t2i)
+
+`multichoice` APL option - multi choice dynamic list example
+
+![Multi choice dynamic - multichoice](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/images/multichoice_tcl_example.png)
+
+Download [multichoice_tcl_example.t2i](https://raw.githubusercontent.com/wiki/f5devcentral/f5-tmsh2iapp/examples/multichoice_tcl_example.t2i)
 

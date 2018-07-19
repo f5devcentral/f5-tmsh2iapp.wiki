@@ -1,7 +1,13 @@
 
 * **Are iApps generated with tmsh2iapp regular iApps?**
 
-Yes they are. You can use them the very same way as any other iApp. Furthermore tmsh2iapp is able to create iApps that match iWorkflow requirements. The iApps generated can also be used with other orchestration tools and actually tmsh2iapp can also generate baseline playbooks, Heat templates and iWorkflow JSON import files to use them easily. This reduces even further the amount of work required to deploy a service.
+Yes they are. You can use them the very same way as any other iApp. tmsh2iapp is also able to create iApps that match additional iWorkflow requirements.
+
+* **Can I use tmsh2iapp created iApps in my XYZ orchestration?**
+
+If your orchestration supports iApps, then yes! iApps are regular iApps (see above) and their use is no different. 
+
+Furthermore tmsh2iapp can also generate baseline playbooks & roles, Heat templates, Container ConfigMaps and iWorkflow JSON import files to use them easily. This reduces even further the amount of work required to deploy a service.
 
 * **Are .t2i files automatically generated?**
 
